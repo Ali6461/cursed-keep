@@ -1,0 +1,8 @@
+{
+  "name": "cursed-keep",
+  "version": "1.0.0",
+  "description": "Escape the Cursed Keep - co-op dungeon game, every player on their own phone.",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}
