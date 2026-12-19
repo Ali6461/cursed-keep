@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Escape the Cursed Keep</title>
-<meta name="claude:search" content="A cooperative dark fantasy dungeon game for 1 to 4 players, played on one shared device or on each player's own phone in a shared room. Prisoners pick characters, roll animated dice through eight random encounters and fight a final boss. Parchment cards on black, like a tabletop board game.">
+<meta name="claude:search" content="A cooperative dark fantasy dungeon card game for 1 to 4 players, played on one shared device or on each player's own phone in a shared room. Prisoners pick characters, roll animated dice through eight random encounters and fight a final boss. Parchment cards on black, like a tabletop board game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <style>
@@ -168,84 +168,149 @@ svg.mon{width:clamp(96px,26vw,150px);height:auto;color:#1b120a;background:radial
 .dicebox .die{width:52px;height:52px}
 .ch .dierow{margin:2px 0}
 </style>
+<style>
+/* v3: retro art, roll theatre and effects */
+.card .art{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges;border:3px solid #120c08;border-radius:6px;background:#120c08;margin-bottom:12px}
+.card .art.banner{aspect-ratio:320/150;max-height:260px;object-fit:cover}
+.card .art.scene{aspect-ratio:320/200;max-height:380px;object-fit:cover}
+.art.lunge{animation:lunge .6s ease-out}
+@keyframes lunge{0%{transform:scale(1)}30%{transform:scale(1.06) translateY(6px);filter:brightness(1.3)}100%{transform:none}}
+.dicebox{top:42%;bottom:auto;left:50%;transform:translate(-50%,-50%) scale(.85);opacity:0;transition:opacity .2s,transform .2s;box-shadow:0 0 0 100vmax rgba(0,0,0,.55),0 10px 40px #000;padding:20px 26px;gap:18px;border-width:2px}
+.dicebox.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.dicebox .die{width:96px;height:96px}
+.dicebox .who{font-size:18px;color:var(--dim)}
+.dicebox .big{font-size:30px;color:var(--parch)}
+.shieldtag{color:#e0544a;font-size:20px}
+.die.tumble{animation:tumble .17s linear infinite}
+@keyframes tumble{0%{transform:rotate(0) scale(.9)}50%{transform:rotate(180deg) scale(1.05)}100%{transform:rotate(360deg) scale(.9)}}
+.die.land{animation:land .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes land{0%{transform:scale(1.6) rotate(-25deg)}100%{transform:none}}
+.card.flip{animation:flip .55s ease-out;transform-origin:50% 50%}
+@keyframes flip{0%{transform:perspective(900px) rotateY(85deg);opacity:.2}100%{transform:none;opacity:1}}
+.enemydice.crack{animation:crack .5s}
+@keyframes crack{0%,100%{transform:none}20%{transform:translateX(-6px) rotate(-1deg)}40%{transform:translateX(6px) rotate(1deg)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+.die.edie.per rect{stroke-dasharray:8 5}
+body.struck{animation:struck .5s}
+@keyframes struck{0%,100%{transform:none}15%{transform:translate(-8px,3px)}30%{transform:translate(7px,-4px)}45%{transform:translate(-5px,2px)}60%{transform:translate(4px,-2px)}}
+body.struck::after,body.triumph::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;animation:flash .9s forwards}
+body.struck::after{background:radial-gradient(ellipse at center,transparent 35%,rgba(170,20,15,.75))}
+body.triumph::after{background:radial-gradient(ellipse at center,rgba(255,230,160,.6),transparent 70%)}
+@keyframes flash{0%{opacity:1}100%{opacity:0}}
+.floaty{position:fixed;z-index:60;transform:translate(-50%,-50%);font:700 26px "IM Fell English SC",Georgia,serif;pointer-events:none;animation:floaty 1.6s ease-out forwards;text-shadow:0 2px 6px #000}
+.floaty.bad{color:#ff6b5e}.floaty.good{color:#f4e2a6}
+@keyframes floaty{0%{opacity:0;transform:translate(-50%,-20%) scale(.7)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-170%) scale(1)}}
+.hero-c.now{border-color:#c8463c;box-shadow:0 0 0 2px #c8463c,0 0 24px #a3241d66;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 2px #c8463c,0 0 34px #a3241daa}}
+.badge.g{background:#6f8f4e;color:#fff}
+.init{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0;font-size:15px;color:#5a4329}
+.init span{padding:3px 10px;border-radius:99px;border:1px solid #9c835a}
+.init span.cur{background:#a3241d;color:#fff;border-color:#a3241d;font-weight:700}
+.init i{font-style:normal;opacity:.6}
+.die.miss{opacity:.45}
+.slot{display:inline-grid;place-items:center;width:auto;min-width:44px;padding:0 8px;font-size:16px;opacity:.5}
+.item.two{border-color:#8c7247}
+.restrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.restrow button{background:#2a1f15;color:var(--parch);border-color:#5a4329;font-size:15px}
+.loot{margin-top:16px;border-color:#8c7247}.loot h3{font-size:24px;color:var(--parch)}
+.lootrow{display:grid;gap:8px;padding:10px 0;border-top:1px solid var(--line)}.lootrow svg{width:20px;height:20px;vertical-align:-4px}
+.lootbtns{display:flex;flex-wrap:wrap;gap:6px}.lootbtns button{min-height:44px;font-size:15px}
+.tb{display:inline-flex;align-items:center;gap:2px;margin-right:8px}
+.card.back{text-align:center;background:linear-gradient(#e9dcbc,#d3bd8c)}
+.deck{position:relative;height:190px;margin:6px auto 16px;width:150px}
+.cardback{position:absolute;inset:0;border-radius:10px;border:3px solid #120c08;background:repeating-linear-gradient(45deg,#1b120a 0 6px,#2a1f15 6px 12px);transform:rotate(-6deg)}
+.cardback:nth-child(2){transform:rotate(4deg)}
+.cardback.top{transform:none;display:grid;place-items:center;background:radial-gradient(circle,#3a2618 0,#120c08 70%);box-shadow:0 10px 24px #0008}
+.cardback.top span{font:64px "IM Fell English SC",Georgia,serif;color:#e7d8b6}
+.card.back .actions{justify-content:center}
+body.rolling #app{filter:blur(4px) brightness(.8);transition:filter .15s}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 50% 0,#4a2a14 0,transparent 55%);animation:torch 3.2s ease-in-out infinite alternate}
+@keyframes torch{0%{opacity:.55}35%{opacity:.8}60%{opacity:.6}100%{opacity:.85}}
+</style>
 <script>
-/* ============ Escape the Cursed Keep — data and rules engine (v2: symbol dice) ============
+/* ============ Escape the Cursed Keep — rules engine v3 (follows the Escape the Dark Castle rulebook) ============
+   All names, text and art are original; the mechanics follow the published rules.
    Everything here is plain data plus a reducer: apply(state, action, owns).
-   To add content, add entries to CHARS, ITEMS, ENEMIES, BOSSES or ENCOUNTERS.
 
-   SYMBOLS: M = Might, A = Agility, W = Wisdom, MM/AA/WW = doubles, S = Shield,
-            on fate dice also '*' = wild (counts as any symbol), 'X' = skull, '-' = blank.
+   TRAITS: M = Might, C = Cunning, W = Wisdom. Hero die faces: 'M','C','W' singles and 'MM','CC','WW' doubles.
+   A double counts as two hits of its trait AND carries a shield (blocks the enemy's attack that round).
 
    Encounter choice format:
-     l  : label shown on the button
-     c  : attribute checked ('might' | 'agility' | 'wisdom'); omit for no check
-     n  : symbols needed to pass (default 1)
-     m  : 'each' = every living hero rolls; default 'leader' = the leader rolls
-     e  : effects that always happen when chosen
-     s  : effects on success, f : effects on failure
-     t / ts / tf : outcome text (always / success / failure)
-   Effects: 'dmg:N' (the roller), 'dmgAll:N', 'heal:N', 'healAll:N',
-            'item' (random) or 'item:key', 'itemParty', 'fight:enemyKey[:diceMod]'
+     l : label            c : trait tested ('might' | 'cunning' | 'wisdom'); omit for no test
+     n : 2 = must roll the double of that trait
+     r : roll your die r times; lose 1 HP for every roll that misses (a trial). No success/failure.
+     m : 'each' = every hero rolls; default = only "you" (the hero who turned the card)
+     e : effects that always happen   s / f : effects on success / failure
+     t / ts / tf : outcome text
+   Effects: 'dmg:N' (the roller / "you"), 'dmgAll:N', 'heal:N', 'healAll:N',
+            'item' (draw a random item), 'item:key' (that item), 'itemParty' (draw one), 'fight:enemyKey[:diceMod]'
 */
 
-const SYM = { M: 'might', A: 'agility', W: 'wisdom' };
-const ATTR_SYM = { might: 'M', agility: 'A', wisdom: 'W' };
+const TRAIT = { might: 'M', cunning: 'C', wisdom: 'W' };
+const ATTRS = { might: 'Might', cunning: 'Cunning', wisdom: 'Wisdom' };
 
-// Each hero has their own die. Faces are weighted toward their strengths, like a real character die.
+// Each hero's own die: four single faces and two doubles (each double also blocks).
 const CHARS = [
-  { id: 'blacksmith', name: 'Blacksmith', hp: 14, might: 2, agility: 0, wisdom: 0, die: ['M', 'M', 'MM', 'A', 'W', 'S'], blurb: 'Forge-scarred hands that bend iron bars.' },
-  { id: 'thief',      name: 'Thief',      hp: 10, might: 0, agility: 2, wisdom: 0, die: ['A', 'A', 'AA', 'M', 'W', 'S'], blurb: 'Quick fingers, quicker feet.' },
-  { id: 'scholar',    name: 'Scholar',    hp: 10, might: 0, agility: 0, wisdom: 2, die: ['W', 'W', 'WW', 'M', 'A', 'S'], blurb: 'Reads curses the way others read faces.' },
-  { id: 'mercenary',  name: 'Mercenary',  hp: 12, might: 1, agility: 1, wisdom: 0, die: ['M', 'MM', 'A', 'AA', 'W', 'S'], blurb: 'Sold a sword to the wrong lord.' },
-  { id: 'apothecary', name: 'Apothecary', hp: 11, might: 0, agility: 1, wisdom: 1, die: ['A', 'AA', 'W', 'WW', 'M', 'S'], blurb: 'Knows which mushrooms heal and which kill.' },
-  { id: 'hunter',     name: 'Hunter',     hp: 12, might: 1, agility: 0, wisdom: 1, die: ['M', 'MM', 'W', 'WW', 'A', 'S'], blurb: 'Tracked wolves before tracking ghosts.' }
+  { id: 'blacksmith', name: 'Blacksmith', die: ['M', 'M', 'M', 'W', 'MM', 'CC'], blurb: 'Forge-scarred hands that bend iron bars.' },
+  { id: 'thief',      name: 'Thief',      die: ['C', 'C', 'C', 'M', 'CC', 'WW'], blurb: 'Quick fingers, quicker wits.' },
+  { id: 'scholar',    name: 'Scholar',    die: ['W', 'W', 'W', 'C', 'WW', 'MM'], blurb: 'Reads curses the way others read faces.' },
+  { id: 'mercenary',  name: 'Mercenary',  die: ['M', 'M', 'C', 'W', 'MM', 'CC'], blurb: 'Sold a sword to the wrong lord.' },
+  { id: 'apothecary', name: 'Apothecary', die: ['C', 'W', 'W', 'M', 'WW', 'CC'], blurb: 'Knows which mushrooms heal and which kill.' },
+  { id: 'hunter',     name: 'Hunter',     die: ['M', 'C', 'W', 'W', 'MM', 'WW'], blurb: 'Tracked wolves before tracking ghosts.' }
 ];
-const ATTRS = { might: 'Might', agility: 'Agility', wisdom: 'Wisdom' };
-const FATE_DIE = ['M', 'A', 'W', '*', 'X', '-'];   // rolled for checks
-const CHAPTER_DIE = ['M', 'M', 'A', 'A', 'W', 'W']; // rolled to add symbols to a monster
+const traitCount = c => ({ M: c.die.reduce((n, f) => n + (f[0] === 'M' ? f.length : 0), 0), C: c.die.reduce((n, f) => n + (f[0] === 'C' ? f.length : 0), 0), W: c.die.reduce((n, f) => n + (f[0] === 'W' ? f.length : 0), 0) });
+// Starting health per hero by party size (characters played, not devices).
+const HP_TABLE = { 1: 18, 2: 18, 3: 14, 4: 12 };
+const CHAPTER_DIE = ['M', 'M', 'C', 'C', 'W', 'W'];
 
+// hands: 1 or 2 (a hero has two hands). use: 'heal' | 'brew' | 'fire' | 'smoke' | 'passive'
 const ITEMS = {
-  potion:  { name: 'Healing Potion',   desc: 'Drink to restore 4 HP. Any time, even in combat.', use: 'heal', n: 4, target: 'self' },
-  blade:   { name: 'Iron Blade',       desc: 'In combat, when your die knocks out a Might symbol, knock out one more Might too. Does not stack.', use: 'passive' },
-  shield:  { name: 'Shield',           desc: 'Reduces the first damage you take in each combat by 1.', use: 'passive' },
-  coin:    { name: 'Lucky Coin',       desc: 'When a roll goes badly, flip it to reroll (your hero die, or the failed dice of a check). Then it is gone.', use: 'passive' },
-  flask:   { name: 'Fire Flask',       desc: 'Combat only, any time. Burns away 2 of the monster\'s dice.', use: 'fire', n: 2, combat: true },
-  charm:   { name: 'Protective Charm', desc: 'Negates the next damage you would take, then crumbles.', use: 'passive' },
-  bandage: { name: 'Bandages',         desc: 'Restore 2 HP to any living hero. Any time.', use: 'heal', n: 2, target: 'any' },
-  smoke:   { name: 'Smoke Bomb',       desc: "Combat only, any time. Prevents the monster's next attack.", use: 'smoke', combat: true }
+  bread:   { name: 'Stale Bread',      hands: 1, use: 'heal', n: 1, desc: 'Discard to restore 1 HP to yourself.' },
+  apple:   { name: 'Withered Apple',   hands: 1, use: 'heal', n: 1, desc: 'Discard to restore 1 HP to yourself.' },
+  draught: { name: 'Healing Draught',  hands: 1, use: 'heal', n: 3, desc: 'Discard to restore 3 HP to yourself.' },
+  brewM:   { name: 'Brew of Strength', hands: 1, use: 'brew', sym: 'M', desc: 'Discard at any time to apply one Might: break a Might die in combat, or pass a Might test.' },
+  brewC:   { name: 'Brew of Guile',    hands: 1, use: 'brew', sym: 'C', desc: 'Discard at any time to apply one Cunning: break a Cunning die in combat, or pass a Cunning test.' },
+  brewW:   { name: 'Brew of Insight',  hands: 1, use: 'brew', sym: 'W', desc: 'Discard at any time to apply one Wisdom: break a Wisdom die in combat, or pass a Wisdom test.' },
+  mace:    { name: 'Iron Mace',        hands: 1, use: 'passive', bonus: 'M', desc: 'One-handed weapon. When your roll breaks a Might die, break one more Might.' },
+  dagger:  { name: 'Thin Dagger',      hands: 1, use: 'passive', bonus: 'C', desc: 'One-handed weapon. When your roll breaks a Cunning die, break one more Cunning.' },
+  wand:    { name: 'Bone Wand',        hands: 1, use: 'passive', bonus: 'W', desc: 'One-handed weapon. When your roll breaks a Wisdom die, break one more Wisdom.' },
+  axe:     { name: 'Great Axe',        hands: 2, use: 'passive', bonus: '*', desc: 'Two-handed weapon. Whenever your roll breaks a die, break one more of any symbol.' },
+  buckler: { name: 'Buckler',          hands: 1, use: 'passive', desc: 'Blocks the first attack against you in each combat.' },
+  coin:    { name: 'Lucky Coin',       hands: 1, use: 'passive', desc: 'Discard to reroll your die once, at the moment you roll.' },
+  charm:   { name: 'Ward Charm',       hands: 1, use: 'passive', desc: 'Negates the next damage you would take, then crumbles.' },
+  smoke:   { name: 'Smoke Pot',        hands: 1, use: 'smoke', combat: true, desc: 'Combat only. Discard: the enemy does not attack this round.' },
+  flask:   { name: 'Fire Flask',       hands: 1, use: 'fire', n: 2, combat: true, desc: 'Combat only. Discard to break any 2 of the enemy\'s dice.' }
 };
-const ITEM_POOL = ['potion', 'blade', 'shield', 'coin', 'flask', 'charm', 'bandage', 'smoke', 'potion', 'bandage'];
+const ITEM_POOL = ['bread', 'bread', 'apple', 'apple', 'draught', 'brewM', 'brewC', 'brewW', 'mace', 'dagger', 'wand', 'axe', 'buckler', 'coin', 'charm', 'smoke', 'flask'];
+const handsUsed = p => p.items.reduce((n, k) => n + ITEMS[k].hands, 0);
 
-// dice = the symbols a hero must roll to destroy it. One extra random symbol is added per hero beyond the first.
+// dice: chapter dice placed beneath the card. per: symbol added once per hero. ability: special rule.
 const ENEMIES = {
-  hollow:      { name: 'Hollow Prisoner',    dice: ['A', 'M'],                dmg: 1, desc: 'A starved inmate, eyes empty, chains still dragging.' },
-  hound:       { name: 'Bone Hound',         dice: ['A', 'A', 'M'],           dmg: 2, desc: 'Ribs without flesh, jaws without mercy.' },
-  sentinel:    { name: 'Crypt Sentinel',     dice: ['M', 'M', 'W'],           dmg: 2, desc: 'A knight interred standing, still on watch.' },
-  executioner: { name: 'Cursed Executioner', dice: ['M', 'M', 'A', 'W'],      dmg: 2, desc: 'His hood is stitched shut. His axe is not.' },
-  shade:       { name: 'Ravenous Shade',     dice: ['W', 'W', 'A'],           dmg: 2, desc: 'A hunger shaped like a man.' },
-  guardian:    { name: 'Rusted Guardian',    dice: ['M', 'M', 'A'],           dmg: 2, desc: 'Empty plate armour that creaks as it marches.' },
-  rats:        { name: 'Gutter Rat Swarm',   dice: ['A', 'A'],                dmg: 1, desc: 'A carpet of teeth pouring out of the drains.' },
-  monk:        { name: 'Plague Monk',        dice: ['W', 'W', 'M'],           dmg: 1, desc: 'He swings a censer that breathes green smoke.' },
-  ogre:        { name: 'Chained Ogre',       dice: ['M', 'M', 'M', 'M'],      dmg: 3, desc: 'Too big for its cell, and it has finally noticed.' },
-  wraith:      { name: 'Mirror Wraith',      dice: ['W', 'A', 'A'],           dmg: 2, desc: 'It wears your face, a moment late.' },
-  gargoyle:    { name: 'Gargoyle',           dice: ['M', 'W', 'W'],           dmg: 2, desc: 'Stone wings unfold from the battlements.' },
-  spider:      { name: 'Crypt Spider',       dice: ['A', 'A', 'W'],           dmg: 2, desc: 'Legs like broken lances, eyes like wet coins.' },
-  torturer:    { name: 'The Torturer',       dice: ['M', 'A', 'W'],           dmg: 2, desc: 'He hums while he works, and he is always working.' },
-  golem:       { name: 'Flesh Golem',        dice: ['M', 'M', 'M', 'A', 'W'], dmg: 3, desc: 'Stitched from the keep\'s failures, and furious about it.' },
-  knight:      { name: 'Drowned Knight',     dice: ['M', 'A', 'W', 'W'],      dmg: 2, desc: 'Water pours from his visor with every step.' },
-  banshee:     { name: 'Weeping Banshee',    dice: ['W', 'W', 'W'],           dmg: 2, desc: 'Her grief is a blade that cuts the ears.' },
-  toad:        { name: 'Rot Toad',           dice: ['M', 'A'],                dmg: 1, desc: 'Bloated, warty and much quicker than it looks.' }
+  hollow:      { name: 'Hollow Prisoner',    dice: ['C', 'M'],           per: 'M', dmg: 1, desc: 'A starved inmate, eyes empty, chains still dragging.' },
+  hound:       { name: 'Bone Hound',         dice: ['C', 'C'],           per: 'M', dmg: 1, desc: 'Ribs without flesh, jaws without mercy.' },
+  sentinel:    { name: 'Crypt Sentinel',     dice: ['M', 'M', 'W'],      per: 'M', dmg: 1, desc: 'A knight interred standing, still on watch.' },
+  executioner: { name: 'Cursed Executioner', dice: ['M', 'M', 'C'],      per: 'W', dmg: 2, desc: 'His hood is stitched shut. His axe is not.' },
+  shade:       { name: 'Ravenous Shade',     dice: ['W', 'W'],           per: 'C', dmg: 1, ability: 'drain', abilityText: 'Each round it attacks, it regains one broken Wisdom die.', desc: 'A hunger shaped like a man.' },
+  guardian:    { name: 'Rusted Guardian',    dice: ['M', 'M', 'C'],      per: 'M', dmg: 1, ability: 'armour', abilityText: 'Armoured: weapons give no extra hits against it.', desc: 'Empty plate armour that creaks as it marches.' },
+  rats:        { name: 'Gutter Rat Swarm',   dice: ['C'],                per: 'C', dmg: 1, desc: 'A carpet of teeth pouring out of the drains.' },
+  monk:        { name: 'Plague Monk',        dice: ['W', 'M'],           per: 'W', dmg: 1, ability: 'plague', abilityText: 'Choking smoke: heroes who block still lose 1 HP.', desc: 'He swings a censer that breathes green smoke.' },
+  ogre:        { name: 'Chained Ogre',       dice: ['M', 'M', 'M'],      per: 'M', dmg: 2, ability: 'enrage', abilityText: 'Enraged: its attack grows by 1 every round.', desc: 'Too big for its cell, and it has finally noticed.' },
+  wraith:      { name: 'Mirror Wraith',      dice: ['W', 'C'],           per: 'W', dmg: 1, ability: 'reflect', abilityText: 'Reflection: when a die is broken, roll a chapter die. If it shows the same symbol, the die stays.', desc: 'It wears your face, a moment late.' },
+  gargoyle:    { name: 'Gargoyle',           dice: ['M', 'W'],           per: 'M', dmg: 1, desc: 'Stone wings unfold from the battlements.' },
+  spider:      { name: 'Crypt Spider',       dice: ['C', 'C', 'W'],      per: 'C', dmg: 1, ability: 'web', abilityText: 'Webbed: no one can block in the first round.', desc: 'Legs like broken lances, eyes like wet coins.' },
+  torturer:    { name: 'The Torturer',       dice: ['M', 'C', 'W'],      per: 'C', dmg: 1, desc: 'He hums while he works, and he is always working.' },
+  golem:       { name: 'Flesh Golem',        dice: ['M', 'M', 'M', 'W'], per: 'M', dmg: 2, desc: 'Stitched from the keep\'s failures, and furious about it.' },
+  knight:      { name: 'Drowned Knight',     dice: ['M', 'W', 'W'],      per: 'C', dmg: 1, desc: 'Water pours from his visor with every step.' },
+  banshee:     { name: 'Weeping Banshee',    dice: ['W', 'W'],           per: 'W', dmg: 1, ability: 'wail', abilityText: 'Her wail strikes everyone, even resting heroes.', desc: 'Her grief is a blade that cuts the ears.' },
+  toad:        { name: 'Rot Toad',           dice: ['M', 'C'],           per: 'C', dmg: 1, desc: 'Bloated, warty and much quicker than it looks.' }
 };
 
-// Bosses, like monsters, gain 1 extra random symbol per hero beyond the first.
 const BOSSES = {
-  ashen:  { name: 'The Ashen King',   dice: ['M', 'M', 'A', 'W', 'W', 'M'], dmg: 2, rule: 'every3', ruleText: 'Every third attack is a firestorm dealing 4 damage.',
+  ashen:  { name: 'The Ashen King',   dice: ['M', 'M', 'C', 'W', 'W'], per: 'M', dmg: 2, rule: 'every3', ruleText: 'Every third attack is a firestorm dealing 4 damage.',
             text: 'On a throne of cinders sits the king who cursed this keep. Ash falls from his crown like snow.' },
-  gaoler: { name: 'The Blind Gaoler', dice: ['M', 'M', 'A', 'A', 'W', 'W'], dmg: 3, rule: 'double', ruleText: 'He strikes only two heroes each round, chosen at random, but hits hard.',
+  gaoler: { name: 'The Blind Gaoler', dice: ['M', 'M', 'C', 'C', 'W'], per: 'C', dmg: 3, rule: 'double', ruleText: 'He strikes only two heroes each round, chosen at random, but hits hard.',
             text: 'The keeper of every key, eyes sewn shut, sniffing the air for runaways. The gate out is at his back.' },
-  witch:  { name: 'The Hollow Witch', dice: ['W', 'W', 'W', 'A', 'M'], dmg: 2, rule: 'regen', ruleText: 'At the end of every second round she knits back one lost symbol.',
+  witch:  { name: 'The Hollow Witch', dice: ['W', 'W', 'W', 'C', 'M'], per: 'W', dmg: 2, rule: 'regen', ruleText: 'At the end of every second round she knits back one broken die.',
             text: 'She hums a lullaby as her body knits itself together. The exit lies beyond her cauldron.' },
-  choir:  { name: 'The Bone Choir',   dice: ['W', 'W', 'A', 'A', 'M', 'M'], dmg: 2, rule: 'pierce', ruleText: 'Their song pierces shields: a Shield roll only reduces the damage by 1.',
+  choir:  { name: 'The Bone Choir',   dice: ['W', 'W', 'C', 'C', 'M'], per: 'M', dmg: 2, rule: 'pierce', ruleText: 'Their song pierces shields: a block only reduces the damage by 1.',
             text: 'Twelve skeletons in rotted surplices sing in the great hall. The music bends the walls.' }
 };
 const CATS = { combat: 'Combat', trap: 'Trap', puzzle: 'Puzzle', mystery: 'Mysterious event', rest: 'Rest & treasure' };
@@ -256,7 +321,7 @@ const ENCOUNTERS = [
     text: 'An empty suit of armour lurches from its alcove, sword grinding against the flagstones.',
     choices: [
       { l: 'Stand and fight', e: ['fight:guardian'] },
-      { l: 'Jam its knees with rubble', c: 'agility', s: ['fight:guardian:-1'], f: ['dmg:2', 'fight:guardian'],
+      { l: 'Jam its knees with rubble', c: 'cunning', s: ['fight:guardian:-1'], f: ['dmg:1', 'fight:guardian'],
         ts: 'Its knee buckles with a shriek of metal. It fights on, crippled.', tf: 'It kicks the rubble aside and swings.' }
     ] },
   { id: 'cell_block', cat: 'combat', title: 'The Cell Block',
@@ -265,7 +330,7 @@ const ENCOUNTERS = [
       { l: 'Fight it', e: ['fight:hollow'] },
       { l: 'Speak its forgotten name', c: 'wisdom', s: ['item'], f: ['fight:hollow'],
         ts: 'It remembers itself, presses a trinket into your hand and crumbles to dust.', tf: 'Your words mean nothing to it. It lunges.' },
-      { l: 'Slip past the cells', c: 'agility', m: 'each', f: ['dmg:1'], ts: 'Silent as smoke.', tf: 'Grasping fingers rake your arm.' }
+      { l: 'Slip past the cells', c: 'cunning', m: 'each', f: ['dmg:1'], ts: 'Silent as smoke.', tf: 'Grasping fingers rake your arm.' }
     ] },
   { id: 'kennels', cat: 'combat', title: 'The Kennels',
     text: 'Chains rattle in the dark. A bone hound rises, tail of vertebrae twitching.',
@@ -273,14 +338,14 @@ const ENCOUNTERS = [
       { l: 'Fight the hound', e: ['fight:hound'] },
       { l: 'Toss it a femur from the floor', c: 'wisdom', s: [], f: ['fight:hound'],
         ts: 'It seizes the bone and slinks away to gnaw.', tf: 'It wants fresher meat.' },
-      { l: 'Barricade the kennel', c: 'might', s: ['item:shield'], f: ['dmg:2', 'fight:hound:-1'],
+      { l: 'Barricade the kennel', c: 'might', s: ['item:buckler'], f: ['dmg:1', 'fight:hound:-1'],
         ts: 'You wedge a door shut with an old shield, then think better of leaving it.', tf: 'The door bursts open into your chest.' }
     ] },
   { id: 'sentinel_crypt', cat: 'combat', title: "The Sentinel's Crypt",
     text: 'A knight stands sealed beside a sarcophagus heaped with grave goods. Its visor tracks you.',
     choices: [
       { l: 'Fight for the treasure', e: ['fight:sentinel'] },
-      { l: 'Snatch the grave goods', c: 'agility', s: ['item', 'item'], f: ['fight:sentinel'],
+      { l: 'Snatch the grave goods', c: 'cunning', s: ['item', 'item'], f: ['fight:sentinel'],
         ts: 'You are gone before its sword clears the scabbard.', tf: 'Steel scrapes free. It has seen you.' },
       { l: 'Back away respectfully', e: [], t: 'You bow and leave the dead their due.' }
     ] },
@@ -288,9 +353,9 @@ const ENCOUNTERS = [
     text: 'A hooded executioner sharpens his axe beside a block stained black. He has been waiting for you.',
     choices: [
       { l: 'Fight him', e: ['fight:executioner'] },
-      { l: 'Feign surrender, then strike', c: 'wisdom', s: ['fight:executioner:-2'], f: ['dmg:3', 'fight:executioner'],
+      { l: 'Feign surrender, then strike', c: 'wisdom', s: ['fight:executioner:-2'], f: ['dmg:2', 'fight:executioner'],
         ts: 'He lowers the axe. Your blow lands first.', tf: 'He was never fooled. The axe bites.' },
-      { l: 'Run for the far door', c: 'agility', m: 'each', f: ['dmg:2'], ts: 'You make the door.', tf: 'The axe clips you as you flee.' }
+      { l: 'Run for the far door', c: 'cunning', m: 'each', f: ['dmg:1'], ts: 'You make the door.', tf: 'The axe clips you as you flee.' }
     ] },
   { id: 'starving_chapel', cat: 'combat', title: 'The Starving Chapel',
     text: 'The candles are out. In the dark between the pews, a shade is feeding on what is left of the faithful.',
@@ -303,7 +368,7 @@ const ENCOUNTERS = [
     text: 'A bone hound crunches on something in the corner of the larder. The only way on is past it.',
     choices: [
       { l: 'Fight the hound', e: ['fight:hound'] },
-      { l: 'Creep past while it eats', c: 'agility', m: 'each', f: ['dmg:1', 'fight:hound'],
+      { l: 'Creep past while it eats', c: 'cunning', m: 'each', f: ['dmg:1', 'fight:hound'],
         ts: 'Not a sound.', tf: 'A plate clatters. The hound turns, jaws dripping.' }
     ] },
   { id: 'mustering_hall', cat: 'combat', title: 'The Mustering Hall',
@@ -312,91 +377,91 @@ const ENCOUNTERS = [
       { l: 'Face the champion', e: ['fight:hollow:1'] },
       { l: 'Bark an order like a gaoler', c: 'might', s: ['itemParty'], f: ['fight:hollow:1'],
         ts: 'They snap back into line. You loot the quartermaster\'s table as you pass.', tf: 'Your voice cracks. The champion charges.' },
-      { l: 'Crawl beneath the benches', c: 'agility', m: 'each', f: ['dmg:2'], ts: 'Unseen.', tf: 'A boot stamps down on your hand.' }
+      { l: 'Crawl beneath the benches', c: 'cunning', m: 'each', f: ['dmg:1'], ts: 'Unseen.', tf: 'A boot stamps down on your hand.' }
     ] },
 
   // ---------------- Traps ----------------
   { id: 'collapsing_bridge', cat: 'trap', title: 'The Collapsing Bridge',
     text: 'A rope bridge spans a chasm that breathes cold air. Planks fall away into the dark as you watch.',
     choices: [
-      { l: 'Cross carefully', c: 'agility', m: 'each', f: ['dmg:2'], ts: 'Light-footed, you reach the far side.', tf: 'A plank snaps and you slam into the ropes.' },
-      { l: 'Reinforce the bridge', c: 'might', n: 2, f: ['dmg:3'], ts: 'You lash it tight. Everyone crosses safely.', tf: 'The rope burns through your hands before it holds.' },
+      { l: 'Cross carefully', c: 'cunning', m: 'each', f: ['dmg:1'], ts: 'Light-footed, you reach the far side.', tf: 'A plank snaps and you slam into the ropes.' },
+      { l: 'Reinforce the bridge', c: 'might', n: 2, f: ['dmg:2'], ts: 'You lash it tight. Everyone crosses safely.', tf: 'The rope burns through your hands before it holds.' },
       { l: 'Search for another route', e: ['dmgAll:1'], t: 'The long way round is a scramble over sharp rock. Everyone is scraped and bleeding.' }
     ] },
   { id: 'pendulum_hall', cat: 'trap', title: 'The Pendulum Hall',
     text: 'Great blades swing across the corridor, each one older and hungrier than the last.',
     choices: [
-      { l: 'Dash between the blades', c: 'agility', m: 'each', f: ['dmg:2'], ts: 'You time it perfectly.', tf: 'A blade kisses your shoulder.' },
-      { l: 'Jam the mechanism', c: 'might', s: ['item:blade'], f: ['dmg:2'],
+      { l: 'Dash between the blades', c: 'cunning', m: 'each', r: 3, f: [], ts: 'You time it perfectly.', tf: 'A blade kisses your shoulder.' },
+      { l: 'Jam the mechanism', c: 'might', s: ['item:mace'], f: ['dmg:1'],
         ts: 'Gears grind to a halt. You pry one of the blades loose for yourself.', tf: 'The lever kicks back into your ribs.' },
       { l: 'Study the rhythm', c: 'wisdom', f: ['dmgAll:1'], ts: 'You count the beats and lead everyone through.', tf: 'Your count is off by one. Everyone gets nicked.' }
     ] },
   { id: 'spiked_pit', cat: 'trap', title: 'The Spiked Pit',
     text: 'The floor tilts and drops away, revealing a pit of rusted spikes and older bones.',
     choices: [
-      { l: 'Leap across', c: 'agility', m: 'each', f: ['dmg:2'], ts: 'You land in a roll.', tf: 'Your foot slips onto a spike.' },
-      { l: 'Climb down and search the bones', c: 'might', s: ['item'], f: ['dmg:3'],
+      { l: 'Leap across', c: 'cunning', m: 'each', f: ['dmg:1'], ts: 'You land in a roll.', tf: 'Your foot slips onto a spike.' },
+      { l: 'Climb down and search the bones', c: 'might', s: ['item'], f: ['dmg:2'],
         ts: 'Among the bones, something useful.', tf: 'The wall crumbles and you fall the last stretch.' }
     ] },
   { id: 'needle_lock', cat: 'trap', title: 'The Poisoned Lock',
     text: 'An iron door with an ornate lock. A tiny needle glistens inside the keyhole.',
     choices: [
-      { l: 'Pick the lock', c: 'agility', s: ['item'], f: ['dmg:2'],
+      { l: 'Pick the lock', c: 'cunning', s: ['item'], f: ['dmg:1'],
         ts: 'Click. A strongbox sits just inside.', tf: 'The needle finds your thumb. Fire runs up your arm.' },
-      { l: 'Break the door down', c: 'might', f: ['dmg:2'], ts: 'The hinges give.', tf: 'Your shoulder gives first.' },
+      { l: 'Break the door down', c: 'might', f: ['dmg:1'], ts: 'The hinges give.', tf: 'Your shoulder gives first.' },
       { l: 'Find the hidden key', c: 'wisdom', f: ['dmgAll:1'], ts: 'Behind a loose brick, of course.', tf: 'You trip a tripwire while searching. Darts fly.' }
     ] },
   { id: 'flooding_cistern', cat: 'trap', title: 'The Flooding Cistern',
     text: 'The door slams behind you and black water starts pouring from the walls.',
     choices: [
-      { l: 'Swim for the grate', c: 'agility', m: 'each', f: ['dmg:2'], ts: 'You haul yourself out, gasping.', tf: 'You swallow foul water and scrape along the bottom.' },
+      { l: 'Swim for the grate', c: 'might', m: 'each', r: 2, f: [], ts: 'You haul yourself out, gasping.', tf: 'You swallow foul water and scrape along the bottom.' },
       { l: 'Force the sluice gate', c: 'might', f: ['dmgAll:1'], ts: 'The water drains away with a roar.', tf: 'It opens too slowly. Everyone is battered by the current.' },
-      { l: 'Find the drain valve', c: 'wisdom', f: ['dmg:2'], ts: 'The water stops rising and falls.', tf: 'You dive for it and strike your head.' }
+      { l: 'Find the drain valve', c: 'wisdom', f: ['dmg:1'], ts: 'The water stops rising and falls.', tf: 'You dive for it and strike your head.' }
     ] },
   { id: 'burning_corridor', cat: 'trap', title: 'The Burning Corridor',
     text: 'Oil-soaked tapestries catch fire as you enter. Smoke rolls along the ceiling.',
     choices: [
-      { l: 'Run through the flames', c: 'agility', m: 'each', f: ['dmg:2'], ts: 'Singed but whole.', tf: 'Your sleeve catches.' },
-      { l: 'Smother the fire', c: 'might', s: ['item:flask'], f: ['dmg:3'],
+      { l: 'Run through the flames', c: 'cunning', m: 'each', r: 2, f: [], ts: 'Singed but whole.', tf: 'Your sleeve catches.' },
+      { l: 'Smother the fire', c: 'might', s: ['item:flask'], f: ['dmg:2'],
         ts: 'You beat out the flames and find a sealed flask of the same oil.', tf: 'The flames bite back.' },
       { l: 'Back out and go around', e: ['dmgAll:1'], t: 'The detour fills your lungs with smoke.' }
     ] },
   { id: 'crushing_walls', cat: 'trap', title: 'The Crushing Walls',
     text: 'A grinding of stone. The walls of the passage begin, very slowly, to close.',
     choices: [
-      { l: 'Brace the walls', c: 'might', f: ['dmgAll:2'], ts: 'You hold them long enough.', tf: 'The walls squeeze everyone before stopping.' },
-      { l: 'Find the release lever', c: 'wisdom', f: ['dmgAll:2'], ts: 'A hidden lever stops the walls dead.', tf: 'Wrong lever. The walls squeeze everyone.' },
-      { l: 'Squeeze through the gap', c: 'agility', m: 'each', f: ['dmg:2'], ts: 'You slip out just in time.', tf: 'Stone scrapes you raw.' }
+      { l: 'Brace the walls', c: 'might', f: ['dmgAll:1'], ts: 'You hold them long enough.', tf: 'The walls squeeze everyone before stopping.' },
+      { l: 'Find the release lever', c: 'wisdom', f: ['dmgAll:1'], ts: 'A hidden lever stops the walls dead.', tf: 'Wrong lever. The walls squeeze everyone.' },
+      { l: 'Squeeze through the gap', c: 'cunning', m: 'each', r: 3, f: [], ts: 'You slip out just in time.', tf: 'Stone scrapes you raw.' }
     ] },
 
   // ---------------- Puzzles ----------------
   { id: 'riddle_door', cat: 'puzzle', title: 'The Riddle Door',
     text: 'A stone face in the door opens its mouth: "I have keys but open no locks. Answer, or bleed."',
     choices: [
-      { l: 'Answer the riddle', c: 'wisdom', s: ['item'], f: ['dmg:2'],
+      { l: 'Answer the riddle', c: 'wisdom', s: ['item'], f: ['dmg:1'],
         ts: '"A harpsichord." The face smiles and drops a gift from its mouth.', tf: 'Wrong. Its teeth snap shut on your hand.' },
-      { l: 'Force the door', c: 'might', f: ['dmg:3'], ts: 'The face cracks and the door swings wide.', tf: 'The face spits stone shards.' }
+      { l: 'Force the door', c: 'might', f: ['dmg:2'], ts: 'The face cracks and the door swings wide.', tf: 'The face spits stone shards.' }
     ] },
   { id: 'alchemist', cat: 'puzzle', title: "The Alchemist's Shelves",
     text: 'Dozens of unlabelled vials in colours that should not exist. Some heal. Some do the opposite.',
     choices: [
-      { l: 'Identify the remedies', c: 'wisdom', s: ['item:potion', 'item:potion'], f: ['dmg:2'],
+      { l: 'Identify the remedies', c: 'wisdom', s: ['item:draught', 'item:draught'], f: ['dmg:1'],
         ts: 'You find two true healing draughts.', tf: 'You sniff the wrong one and your eyes burn.' },
-      { l: 'Grab a handful and go', c: 'agility', s: ['item'], f: ['dmg:1'], ts: 'One of them is useful.', tf: 'A vial shatters in your pocket.' },
+      { l: 'Grab a handful and go', c: 'cunning', s: ['item'], f: ['dmg:1'], ts: 'One of them is useful.', tf: 'A vial shatters in your pocket.' },
       { l: 'Leave them alone', e: [], t: 'Wisdom is sometimes knowing what not to touch.' }
     ] },
   { id: 'chessboard', cat: 'puzzle', title: 'The Chessboard Floor',
     text: 'Black and white tiles, some of them scorched. A crowned skeleton watches from a throne at the far end.',
     choices: [
-      { l: 'Each finds their own path', c: 'wisdom', m: 'each', f: ['dmg:2'], ts: 'Knight to safety.', tf: 'A tile erupts with flame.' },
-      { l: 'Follow the leader\'s steps', c: 'wisdom', f: ['dmgAll:2'], ts: 'Your leader reads the board perfectly.', tf: 'A wrong square. Everyone is burned.' }
+      { l: 'Each finds their own path', c: 'wisdom', m: 'each', r: 3, f: [], ts: 'Knight to safety.', tf: 'A tile erupts with flame.' },
+      { l: 'Follow the leader\'s steps', c: 'wisdom', f: ['dmgAll:1'], ts: 'Your leader reads the board perfectly.', tf: 'A wrong square. Everyone is burned.' }
     ] },
   { id: 'star_lock', cat: 'puzzle', title: 'The Star Lock',
     text: 'A vault door covered in brass dials engraved with constellations. Faint starlight leaks from the seams.',
     choices: [
-      { l: 'Align the constellations', c: 'wisdom', n: 2, s: ['item', 'itemParty'], f: ['dmg:2'],
+      { l: 'Align the constellations', c: 'wisdom', n: 2, s: ['item', 'itemParty'], f: ['dmg:1'],
         ts: 'The vault sighs open, revealing a small hoard.', tf: 'The dials spin back and shock you.' },
-      { l: 'Pry it open', c: 'might', s: ['item'], f: ['dmg:2'], ts: 'Something tumbles out.', tf: 'Your crowbar snaps back.' },
+      { l: 'Pry it open', c: 'might', s: ['item'], f: ['dmg:1'], ts: 'Something tumbles out.', tf: 'Your crowbar snaps back.' },
       { l: 'Move on', e: [], t: 'The stars keep their secrets.' }
     ] },
   { id: 'bell_tower', cat: 'puzzle', title: 'The Bell Tower Cipher',
@@ -404,15 +469,15 @@ const ENCOUNTERS = [
     choices: [
       { l: 'Ring the tune', c: 'wisdom', s: ['itemParty'], f: ['dmgAll:1'],
         ts: 'A hidden drawer slides open beneath the lectern.', tf: 'A discordant clang rattles everyone\'s skull.' },
-      { l: 'Climb up and take a bell clapper', c: 'agility', s: ['item'], f: ['dmg:2'], ts: 'Something was hidden in the clapper.', tf: 'You fall from the rope.' },
+      { l: 'Climb up and take a bell clapper', c: 'cunning', s: ['item'], f: ['dmg:1'], ts: 'Something was hidden in the clapper.', tf: 'You fall from the rope.' },
       { l: 'Leave quietly', e: [], t: 'You tiptoe past the bells.' }
     ] },
   { id: 'scales', cat: 'puzzle', title: 'The Weighing Scales',
     text: 'A golden scale holds a skull on one side and a pile of coins on the other. Neither side is level.',
     choices: [
-      { l: 'Balance the scales', c: 'wisdom', s: ['item:coin'], f: ['dmg:2'],
+      { l: 'Balance the scales', c: 'wisdom', s: ['item:coin'], f: ['dmg:1'],
         ts: 'The scales level and a lucky coin rolls toward you.', tf: 'The scale tips and a blade swings out.' },
-      { l: 'Swap the skull for a coin', c: 'agility', s: ['item'], f: ['dmg:2'], ts: 'Quick hands.', tf: 'Too slow. The trap springs.' },
+      { l: 'Swap the skull for a coin', c: 'cunning', s: ['item'], f: ['dmg:1'], ts: 'Quick hands.', tf: 'Too slow. The trap springs.' },
       { l: 'Touch nothing', e: [], t: 'You leave the scales unbalanced.' }
     ] },
 
@@ -420,50 +485,50 @@ const ENCOUNTERS = [
   { id: 'whispering_mirror', cat: 'mystery', title: 'The Whispering Mirror',
     text: 'A tall mirror shows the room as it was a hundred years ago. Someone inside it is whispering your name.',
     choices: [
-      { l: 'Investigate', c: 'wisdom', s: ['item'], f: ['dmg:2'], ts: 'A hand reaches out of the glass and offers you a gift.', tf: 'Your reflection claws at you.' },
-      { l: 'Smash the mirror', c: 'might', f: ['dmg:2'], ts: 'The whispering stops.', tf: 'Shards fly back at you.' },
+      { l: 'Investigate', c: 'wisdom', s: ['item'], f: ['dmg:1'], ts: 'A hand reaches out of the glass and offers you a gift.', tf: 'Your reflection claws at you.' },
+      { l: 'Smash the mirror', c: 'might', f: ['dmg:1'], ts: 'The whispering stops.', tf: 'Shards fly back at you.' },
       { l: 'Ignore it', e: [], t: 'You walk on. The whispers follow you for a while, then fade.' }
     ] },
   { id: 'weeping_statue', cat: 'mystery', title: 'The Weeping Statue',
     text: 'A marble saint weeps clear water into a basin. The water glows faintly.',
     choices: [
-      { l: 'Collect the tears', c: 'wisdom', s: ['healAll:2'], f: ['dmg:2'], ts: 'The water soothes every wound.', tf: 'The tears turn to acid on your skin.' },
-      { l: 'Topple the statue', c: 'might', s: ['item'], f: ['dmg:2'], ts: 'A relic was hidden in its base.', tf: 'It falls the wrong way.' },
+      { l: 'Collect the tears', c: 'wisdom', s: ['healAll:2'], f: ['dmg:1'], ts: 'The water soothes every wound.', tf: 'The tears turn to acid on your skin.' },
+      { l: 'Topple the statue', c: 'might', s: ['item'], f: ['dmg:1'], ts: 'A relic was hidden in its base.', tf: 'It falls the wrong way.' },
       { l: 'Leave it be', e: [], t: 'The saint weeps on.' }
     ] },
   { id: 'ghostly_feast', cat: 'mystery', title: 'The Ghostly Feast',
     text: 'Translucent nobles dine at a long table. An empty seat waits for each of you.',
     choices: [
-      { l: 'Join the feast', c: 'wisdom', m: 'each', s: ['heal:2'], f: ['dmg:2'], ts: 'The food is real, somehow, and warm.', tf: 'It tastes of grave dirt.' },
+      { l: 'Join the feast', c: 'wisdom', m: 'each', s: ['heal:2'], f: ['dmg:1'], ts: 'The food is real, somehow, and warm.', tf: 'It tastes of grave dirt.' },
       { l: 'Overturn the table', c: 'might', s: ['item'], f: ['dmgAll:1'], ts: 'The ghosts vanish and leave their silverware.', tf: 'The ghosts howl and claw at everyone.' },
       { l: 'Decline politely', e: [], t: 'The nobles nod, a little offended.' }
     ] },
   { id: 'hooded_stranger', cat: 'mystery', title: 'The Hooded Stranger',
     text: 'A figure with no face beneath its hood holds out a closed hand. "A trade, prisoners?"',
     choices: [
-      { l: 'Bargain with it', c: 'wisdom', s: ['item:charm'], f: ['dmg:2'], ts: 'It gives you a charm and takes a memory you won\'t miss.', tf: 'It takes blood instead.' },
-      { l: 'Rob it', c: 'agility', n: 2, s: ['item', 'item'], f: ['dmg:3'], ts: 'Its pockets are deep.', tf: 'Its hand closes around your throat.' },
+      { l: 'Bargain with it', c: 'wisdom', s: ['item:charm'], f: ['dmg:1'], ts: 'It gives you a charm and takes a memory you won\'t miss.', tf: 'It takes blood instead.' },
+      { l: 'Rob it', c: 'cunning', n: 2, s: ['item', 'item'], f: ['dmg:2'], ts: 'Its pockets are deep.', tf: 'Its hand closes around your throat.' },
       { l: 'Refuse', e: [], t: 'It shrugs and dissolves into the wall.' }
     ] },
   { id: 'black_well', cat: 'mystery', title: 'The Black Well',
     text: 'A well with no bottom you can see. Something glints far below, and something else is singing.',
     choices: [
-      { l: 'Climb down for the glint', c: 'agility', s: ['item'], f: ['dmg:2'], ts: 'You come back up with a prize.', tf: 'The rope slips.' },
+      { l: 'Climb down for the glint', c: 'cunning', s: ['item'], f: ['dmg:1'], ts: 'You come back up with a prize.', tf: 'The rope slips.' },
       { l: 'Listen to the song', c: 'wisdom', s: ['healAll:1'], f: ['dmgAll:1'], ts: 'A lullaby that eases every ache.', tf: 'The song turns to a scream in everyone\'s ears.' },
       { l: 'Walk away', e: [], t: 'The singing stops when you leave.' }
     ] },
   { id: 'portrait_gallery', cat: 'mystery', title: 'The Portrait Gallery',
     text: 'Painted lords and ladies line the walls. Their eyes follow you. One of them blinks.',
     choices: [
-      { l: 'Study the blinking portrait', c: 'wisdom', s: ['item:coin'], f: ['dmg:2'], ts: 'A coin is tucked behind the frame.', tf: 'The painted hand slaps you hard.' },
-      { l: 'Slash the canvases', c: 'might', s: ['item'], f: ['dmg:2'], ts: 'Something falls out from behind a canvas.', tf: 'Paint bleeds out and burns.' },
+      { l: 'Study the blinking portrait', c: 'wisdom', s: ['item:coin'], f: ['dmg:1'], ts: 'A coin is tucked behind the frame.', tf: 'The painted hand slaps you hard.' },
+      { l: 'Slash the canvases', c: 'might', s: ['item'], f: ['dmg:1'], ts: 'Something falls out from behind a canvas.', tf: 'Paint bleeds out and burns.' },
       { l: 'Hurry through', e: [], t: 'You keep your eyes on the floor.' }
     ] },
   { id: 'blood_altar', cat: 'mystery', title: 'The Blood Altar',
     text: 'A stone altar with a carved bowl. The inscription reads: "Give, and be guarded."',
     choices: [
-      { l: 'Offer blood', e: ['dmg:2', 'item:charm'], t: 'Your leader cuts their palm. The altar repays them with a charm.' },
-      { l: 'Desecrate the altar', c: 'might', s: ['item'], f: ['dmg:3'], ts: 'An offering bowl full of treasures cracks open.', tf: 'The altar takes its blood anyway.' },
+      { l: 'Offer blood', e: ['dmg:1', 'item:charm'], t: 'Your leader cuts their palm. The altar repays them with a charm.' },
+      { l: 'Desecrate the altar', c: 'might', s: ['item'], f: ['dmg:2'], ts: 'An offering bowl full of treasures cracks open.', tf: 'The altar takes its blood anyway.' },
       { l: 'Leave it alone', e: [], t: 'You give nothing and get nothing.' }
     ] },
 
@@ -472,13 +537,13 @@ const ENCOUNTERS = [
     text: 'Dusty cots, clean linen and a cabinet of salves. For a moment, the keep feels almost kind.',
     choices: [
       { l: 'Rest and tend your wounds', e: ['healAll:2'], t: 'Every surviving hero recovers 2 HP.' },
-      { l: 'Rest briefly and search the cabinets', e: ['healAll:1'], c: 'wisdom', s: ['item:bandage'], f: [],
+      { l: 'Rest briefly and search the cabinets', e: ['healAll:1'], c: 'wisdom', s: ['item:bread'], f: [],
         ts: 'Fresh bandages, still sealed.', tf: 'Nothing useful left.' }
     ] },
   { id: 'armoury', cat: 'rest', title: 'The Forgotten Armoury',
     text: 'Weapon racks under a blanket of dust. Most of it has rusted through. Most.',
     choices: [
-      { l: 'Pry open the locked rack', c: 'might', n: 2, s: ['item:blade', 'item:shield'], f: ['dmg:1'], ts: 'A good blade and a sturdy shield.', tf: 'The rack collapses on your foot.' },
+      { l: 'Pry open the locked rack', c: 'might', n: 2, s: ['item:mace', 'item:buckler'], f: ['dmg:1'], ts: 'A good blade and a sturdy shield.', tf: 'The rack collapses on your foot.' },
       { l: 'Take what lies loose', e: ['itemParty'], t: 'You find one thing worth carrying.' }
     ] },
   { id: 'quiet_chapel', cat: 'rest', title: 'The Quiet Chapel',
@@ -490,14 +555,14 @@ const ENCOUNTERS = [
   { id: 'smugglers_cache', cat: 'rest', title: "The Smuggler's Cache",
     text: 'Behind a loose stone, a smuggler\'s stash: a locked box and a sack of odds and ends.',
     choices: [
-      { l: 'Open the locked box', c: 'agility', s: ['item', 'item'], f: ['dmg:2'], ts: 'Two good finds.', tf: 'A spring blade slices your finger.' },
+      { l: 'Open the locked box', c: 'cunning', s: ['item', 'item'], f: ['dmg:1'], ts: 'Two good finds.', tf: 'A spring blade slices your finger.' },
       { l: 'Take the sack', e: ['itemParty'], t: 'Something useful in the sack.' }
     ] },
   { id: 'warm_kitchen', cat: 'rest', title: 'The Warm Kitchen',
     text: 'A hearth still crackles. Bread on the table, impossibly fresh.',
     choices: [
       { l: 'Eat and rest', e: ['healAll:2'], t: 'The bread is real. Strength returns.' },
-      { l: 'Raid the pantry', c: 'agility', s: ['item:potion', 'item:bandage'], f: ['dmg:1'], ts: 'Medicine hidden among the jars.', tf: 'A shelf collapses on you.' }
+      { l: 'Raid the pantry', c: 'cunning', s: ['item:draught', 'item:bread'], f: ['dmg:1'], ts: 'Medicine hidden among the jars.', tf: 'A shelf collapses on you.' }
     ] },
 
   // ---------------- New monsters ----------------
@@ -505,21 +570,21 @@ const ENCOUNTERS = [
     text: 'The floor grates rattle, then burst upward. A tide of rats spills out, squealing.',
     choices: [
       { l: 'Stamp them out', e: ['fight:rats'] },
-      { l: 'Climb onto the barrels', c: 'agility', m: 'each', f: ['dmg:1'], ts: 'You perch above the tide until it passes.', tf: 'Teeth find your ankle.' }
+      { l: 'Climb onto the barrels', c: 'cunning', m: 'each', f: ['dmg:1'], ts: 'You perch above the tide until it passes.', tf: 'Teeth find your ankle.' }
     ] },
   { id: 'plague_ward', cat: 'combat', title: 'The Plague Ward', art: 'chapel',
     text: 'Rows of empty cots. A hooded monk swings his censer between them, blessing no one.',
     choices: [
       { l: 'Fight the monk', e: ['fight:monk'] },
-      { l: 'Hold your breath and slip by', c: 'agility', s: [], f: ['dmgAll:1', 'fight:monk'], ts: 'He never turns.', tf: 'You cough. He turns. The smoke spreads.' },
-      { l: 'Recite the last rites', c: 'wisdom', s: ['item:bandage'], f: ['fight:monk'], ts: 'He bows, weeping, and leaves you his bandages.', tf: 'He does not care for your liturgy.' }
+      { l: 'Hold your breath and slip by', c: 'cunning', s: [], f: ['dmgAll:1', 'fight:monk'], ts: 'He never turns.', tf: 'You cough. He turns. The smoke spreads.' },
+      { l: 'Recite the last rites', c: 'wisdom', s: ['item:bread'], f: ['fight:monk'], ts: 'He bows, weeping, and leaves you his bandages.', tf: 'He does not care for your liturgy.' }
     ] },
   { id: 'ogre_pit', cat: 'combat', title: "The Ogre's Pit", art: 'cells',
     text: 'A chained ogre sleeps across the only passage, the chain links as thick as your arm.',
     choices: [
       { l: 'Attack while it sleeps', e: ['fight:ogre:-1'], t: 'You strike first. It wakes, roaring.' },
-      { l: 'Tiptoe over the chain', c: 'agility', m: 'each', f: ['dmg:2'], ts: 'Silent.', tf: 'It stirs and swats you into the wall.' },
-      { l: 'Steal its key ring', c: 'agility', n: 2, s: ['item', 'item:coin'], f: ['fight:ogre'], ts: 'Keys and a lucky coin, plucked from its fist.', tf: 'One eye opens.' }
+      { l: 'Tiptoe over the chain', c: 'cunning', m: 'each', f: ['dmg:1'], ts: 'Silent.', tf: 'It stirs and swats you into the wall.' },
+      { l: 'Steal its key ring', c: 'cunning', n: 2, s: ['item', 'item:coin'], f: ['fight:ogre'], ts: 'Keys and a lucky coin, plucked from its fist.', tf: 'One eye opens.' }
     ] },
   { id: 'hall_of_mirrors', cat: 'combat', title: 'The Hall of Mirrors', art: 'gallery',
     text: 'Your reflections march alongside you. One of them stops walking when you do not.',
@@ -531,19 +596,19 @@ const ENCOUNTERS = [
     text: 'The wind howls along the wall walk. One of the gargoyles is not where it was a moment ago.',
     choices: [
       { l: 'Stand and fight', e: ['fight:gargoyle'] },
-      { l: 'Sprint for the far tower', c: 'agility', m: 'each', f: ['dmg:2'], ts: 'You make the door.', tf: 'Stone claws rake your back.' }
+      { l: 'Sprint for the far tower', c: 'cunning', m: 'each', f: ['dmg:1'], ts: 'You make the door.', tf: 'Stone claws rake your back.' }
     ] },
   { id: 'web_crypt', cat: 'combat', title: 'The Webbed Crypt', art: 'crypt',
     text: 'Silk hangs from every arch, heavy with husks. Something large shifts in the dark above.',
     choices: [
       { l: 'Burn through and fight', e: ['fight:spider'] },
-      { l: 'Cut a careful path', c: 'agility', s: ['item'], f: ['fight:spider:1'], ts: 'You find something tangled in the silk.', tf: 'The web shivers. It is coming, and it is angry.' }
+      { l: 'Cut a careful path', c: 'cunning', s: ['item'], f: ['fight:spider:1'], ts: 'You find something tangled in the silk.', tf: 'The web shivers. It is coming, and it is angry.' }
     ] },
   { id: 'question_room', cat: 'combat', title: 'The Question Room', art: 'cells',
     text: 'Racks, wheels and pincers. The torturer looks up from his work and smiles.',
     choices: [
       { l: 'Fight him', e: ['fight:torturer'] },
-      { l: 'Free his prisoner', c: 'might', s: ['itemParty', 'fight:torturer:-1'], f: ['dmg:2', 'fight:torturer'], ts: 'The freed prisoner tosses you a gift and joins the brawl.', tf: 'The rack snaps back at you.' }
+      { l: 'Free his prisoner', c: 'might', s: ['itemParty', 'fight:torturer:-1'], f: ['dmg:1', 'fight:torturer'], ts: 'The freed prisoner tosses you a gift and joins the brawl.', tf: 'The rack snaps back at you.' }
     ] },
   { id: 'stitching_room', cat: 'combat', title: 'The Stitching Room', art: 'forge',
     text: 'Lightning rods, a slab, and a body that sits up the moment you enter.',
@@ -562,17 +627,16 @@ const ENCOUNTERS = [
     choices: [
       { l: 'Fight her', e: ['fight:banshee'] },
       { l: 'Comfort her', c: 'wisdom', s: ['healAll:2'], f: ['dmgAll:1', 'fight:banshee'], ts: 'She fades with a sigh, and the cold leaves you.', tf: 'Her wail splits the air.' },
-      { l: 'Cover your ears and run past', c: 'agility', m: 'each', f: ['dmg:2'], ts: 'Past her.', tf: 'Her scream catches you.' }
+      { l: 'Cover your ears and run past', c: 'cunning', m: 'each', f: ['dmg:1'], ts: 'Past her.', tf: 'Her scream catches you.' }
     ] },
   { id: 'bog_cellar', cat: 'combat', title: 'The Bog Cellar', art: 'cistern',
     text: 'The cellar floor is black mud. Two yellow eyes rise out of it, then a mouth.',
     choices: [
       { l: 'Fight the toad', e: ['fight:toad'] },
-      { l: 'Throw it the cellar ham', c: 'wisdom', s: ['item:potion'], f: ['fight:toad'], ts: 'It gulps the ham and sinks, belching up a bottle.', tf: 'It prefers you.' }
+      { l: 'Throw it the cellar ham', c: 'wisdom', s: ['item:draught'], f: ['fight:toad'], ts: 'It gulps the ham and sinks, belching up a bottle.', tf: 'It prefers you.' }
     ] }
 ];
 
-// Area illustration for each encounter (encounters may also set `art` themselves).
 const AREA_OF = {
   rusted_guardian: 'hall', cell_block: 'cells', kennels: 'cells', sentinel_crypt: 'crypt', headsman: 'forge', starving_chapel: 'chapel',
   larder: 'kitchen', mustering_hall: 'hall', collapsing_bridge: 'bridge', pendulum_hall: 'hall', spiked_pit: 'crypt', needle_lock: 'cells',
@@ -592,90 +656,58 @@ const charOf = id => CHARS.find(c => c.id === id);
 const encOf = id => ENCOUNTERS.find(e => e.id === id);
 const areaOf = id => { const e = encOf(id); return (e && e.art) || AREA_OF[id] || 'hall'; };
 const living = s => s.players.map((p, i) => p.alive ? i : -1).filter(i => i >= 0);
-const symName = f => ({ M: 'Might', A: 'Agility', W: 'Wisdom', MM: 'double Might', AA: 'double Agility', WW: 'double Wisdom', S: 'Shield', '*': 'Wild', X: 'Skull', '-': 'Blank' }[f] || f);
+const symName = f => ({ M: 'Might', C: 'Cunning', W: 'Wisdom', MM: 'double Might', CC: 'double Cunning', WW: 'double Wisdom' }[f] || f);
+const chapters = s => (s.opts && s.opts.len) || 15;
+// living heroes in turn order, starting with whoever turned the card ("you")
+const fromYou = s => { const l = living(s); const k = l.findIndex(i => i >= s.leader); return k < 0 ? l : l.slice(k).concat(l.slice(0, k)); };
 
 function newState() {
-  return { v: 2, phase: 'lobby', opts: { len: 8, hard: false }, players: [], deck: [], step: 0, boss: null, leader: 0, enc: null, combat: null, log: [], roll: null, rn: 0, size: 0 };
+  return { v: 3, phase: 'lobby', opts: { len: 15, hard: true }, players: [], deck: [], step: 0, boss: null, leader: 0, turn: false,
+    enc: null, combat: null, loot: [], pending: null, log: [], roll: null, rn: 0, fx: null, fn: 0, size: 0 };
 }
 function log(s, t) { s.log.push(t); if (s.log.length > 60) s.log.splice(0, s.log.length - 60); }
-const HP_BONUS = { 1: 8, 2: 9, 3: 4, 4: 2 };   // the 15-chapter run adds 4 more
-const rollsPer = s => (s.size === 1 ? 2 : 1);   // a lone prisoner rolls twice each round
-const chapters = s => (s.opts && s.opts.len) || 8;
+function fx(s, kind, data) { s.fn++; s.fx = { n: s.fn, kind, ...data }; }
 
 function startRun(s) {
   s.size = s.players.length;
-  const bonus = (HP_BONUS[s.size] || 0) + (chapters(s) > 8 ? 4 : 0);   // like the board game, smaller parties get more health
-  s.players = s.players.map(p => { const c = charOf(p.char); return { ...p, hp: c.hp + bonus, max: c.hp + bonus, alive: true, items: ['potion'] }; });
+  const hp = HP_TABLE[s.size] || 12;
+  s.players = s.players.map(p => ({ ...p, hp, max: hp, alive: true, items: [] }));
   s.deck = shuffle(ENCOUNTERS.map(e => e.id)).slice(0, chapters(s));
   s.boss = shuffle(Object.keys(BOSSES))[0];
-  s.step = 0; s.leader = 0; s.combat = null; s.log = []; s.roll = null;
-  s.phase = 'play';
-  log(s, 'The cell door swings open. The escape begins.');
-  enterStep(s);
-}
-function enterStep(s) {
-  const id = s.step < chapters(s) ? s.deck[s.step] : 'boss';
-  s.enc = { id, choice: null, need: [], rolls: {}, wait: {}, done: false, out: [], fight: null };
-  if (!s.players[s.leader] || !s.players[s.leader].alive) s.leader = living(s)[0] ?? 0;
-}
-
-/* ---- Checks: roll 2 + attribute fate dice, count matching symbols (wilds count). ---- */
-function rollCheck(s, seat, attr, need, prev) {
-  const p = s.players[seat], c = charOf(p.char), want = ATTR_SYM[attr];
-  let faces;
-  if (prev) faces = prev.map(f => (f === want || f === '*') ? f : FATE_DIE[rnd(6)]);   // Lucky Coin: reroll the misses
-  else faces = Array.from({ length: 2 + c[attr] }, () => FATE_DIE[rnd(6)]);
-  const hits = faces.filter(f => f === want || f === '*').length;
-  const skulls = faces.filter(f => f === 'X').length;
-  const ok = hits >= need;
-  s.rn++;
-  s.roll = { n: s.rn, seat, kind: 'check', faces, want, need, hits, skulls, ok, attr };
-  log(s, `${p.name} rolls ${faces.length} dice for ${ATTRS[attr]}: ${hits}/${need} symbol${need > 1 ? 's' : ''}, ${ok ? 'success' : 'failure'}${!ok && skulls ? ` (${skulls} skull${skulls > 1 ? 's' : ''})` : ''}.`);
-  return s.roll;
+  s.step = 0; s.leader = 0; s.combat = null; s.loot = []; s.pending = null; s.log = []; s.roll = null;
+  s.phase = 'play'; s.turn = true; s.enc = null;
+  log(s, 'The cell door swings open. Decide together who turns the first chapter.');
 }
 
 function damage(s, seat, n, why) {
   const p = s.players[seat];
   if (!p || !p.alive) return 0;
-  if (n <= 0) { if (why) log(s, `${p.name} takes no damage.`); return 0; }
+  if (n <= 0) return 0;
   const ci = p.items.indexOf('charm');
-  if (ci >= 0) { p.items.splice(ci, 1); log(s, `${p.name}'s Protective Charm crumbles, negating ${n} damage.`); return 0; }
-  if (s.combat && !s.combat.shieldUsed[seat] && p.items.includes('shield')) {
-    s.combat.shieldUsed[seat] = true; n -= 1; log(s, `${p.name}'s Shield absorbs 1 damage.`);
-    if (n <= 0) return 0;
-  }
+  if (ci >= 0) { p.items.splice(ci, 1); log(s, `${p.name}'s Ward Charm crumbles, negating ${n} damage.`); return 0; }
   p.hp = Math.max(0, p.hp - n);
-  log(s, `${p.name} takes ${n} damage${why ? ' ' + why : ''} (${p.hp}/${p.max} HP).`);
-  if (p.hp === 0) { p.alive = false; log(s, `${p.name} has fallen.`); }
+  log(s, `${p.name} loses ${n} HP${why ? ' ' + why : ''} (${p.hp}/${p.max}).`);
+  (s._hurt = s._hurt || []).push([seat, n]);
+  if (p.hp === 0) { p.alive = false; log(s, `${p.name} has been killed.`); }
   return n;
 }
 function heal(s, seat, n) {
   const p = s.players[seat]; if (!p || !p.alive) return 0;
   const before = p.hp; p.hp = Math.min(p.max, p.hp + n);
-  log(s, `${p.name} recovers ${p.hp - before} HP (${p.hp}/${p.max}).`);
+  if (p.hp > before) log(s, `${p.name} regains ${p.hp - before} HP (${p.hp}/${p.max}).`);
   return p.hp - before;
 }
-function grantItem(s, seat, key) {
+function drawItem(s, key) {
   key = key || ITEM_POOL[rnd(ITEM_POOL.length)];
-  let order = [seat, ...living(s).filter(i => i !== seat).sort((a, b) => s.players[a].items.length - s.players[b].items.length)];
-  order = order.filter(i => s.players[i] && s.players[i].alive);
-  const to = order.find(i => s.players[i].items.length < 3);
-  if (to === undefined) { log(s, `A ${ITEMS[key].name} is found, but no one can carry it.`); return; }
-  s.players[to].items.push(key);
-  log(s, `${s.players[to].name} gains ${ITEMS[key].name}.`);
-}
-function partyItem(s) {
-  const l = living(s); if (!l.length) return;
-  const min = Math.min(...l.map(i => s.players[i].items.length));
-  const c = l.filter(i => s.players[i].items.length === min);
-  grantItem(s, c[rnd(c.length)]);
+  s.loot.push(key);
+  log(s, `Item drawn: ${ITEMS[key].name}. Decide together who carries it.`);
 }
 function checkDefeat(s) {
   if (s.phase !== 'play') return true;
   const dead = s.players.some(p => !p.alive);
-  if (living(s).length === 0 || (s.opts && s.opts.hard && dead)) {
-    s.phase = 'defeat'; s.combat = null;
-    log(s, living(s).length ? 'A prisoner has fallen. By the old rule, the escape ends here.' : 'The keep claims every last prisoner.');
+  if (living(s).length === 0 || (s.opts.hard && dead)) {
+    s.phase = 'defeat'; s.combat = null; s.pending = null;
+    log(s, 'A prisoner has been killed. The escape has failed.');
     return true;
   }
   return false;
@@ -688,107 +720,159 @@ function applyEffects(s, list, actor) {
     else if (k === 'dmgAll') living(s).forEach(i => damage(s, i, +a));
     else if (k === 'heal') heal(s, actor, +a);
     else if (k === 'healAll') living(s).forEach(i => heal(s, i, +a));
-    else if (k === 'item') { if (s.players[actor] && s.players[actor].alive) grantItem(s, actor, a); else partyItem(s); }
-    else if (k === 'itemParty') partyItem(s);
+    else if (k === 'item') drawItem(s, a);
+    else if (k === 'itemParty') drawItem(s);
     else if (k === 'fight') s.enc.fight = { key: a, mod: +(b || 0) };
   }
 }
 
-/* ---- Combat: the monster's health is a row of symbol dice. Heroes roll their own dice to knock them out. ---- */
-function startCombat(s, key, mod, boss) {
-  const d = boss ? BOSSES[key] : ENEMIES[key];
-  let dice = d.dice.slice();
-  const extra = (s.size - 1) + Math.max(0, mod || 0);
-  for (let i = 0; i < extra; i++) dice.push(CHAPTER_DIE[rnd(6)]);
-  for (let i = 0; i < -(mod || 0) && dice.length > 1; i++) dice.splice(rnd(dice.length), 1);
-  dice.sort();
-  s.combat = { key, boss: !!boss, name: d.name, dice, max: dice.length, dmg: d.dmg, round: 1, rolled: {}, block: {}, wait: {}, smoke: false, attacks: 0, shieldUsed: {}, last: '' };
-  log(s, `Combat! ${d.name} appears with ${dice.length} symbol${dice.length > 1 ? 's' : ''} to break: ${dice.map(symName).join(', ')}.`);
+/* ---------------- Chapter tests: roll your own die ---------------- */
+const isHit = (face, trait, dbl) => face[0] === trait && (!dbl || face.length === 2);
+function testRoller(s) {  // whose roll it is now during a test, or -1
+  const enc = s.enc; if (!enc || enc.id === 'boss' || enc.choice === null || enc.done) return -1;
+  const ch = encOf(enc.id).choices[enc.choice];
+  for (const i of enc.need) {
+    if (!s.players[i].alive) continue;
+    const r = enc.rolls[i];
+    if (!r || (ch.r ? r.faces.length < ch.r : !r.done)) return i;
+  }
+  return -1;
 }
-
+function rollFace(s, seat) {
+  const face = charOf(s.players[seat].char).die[rnd(6)];
+  s.rn++; s.roll = { n: s.rn, seat, face };
+  return face;
+}
+function recordTestFace(s, seat, face, viaBrew) {
+  const enc = s.enc, ch = encOf(enc.id).choices[enc.choice], trait = TRAIT[ch.c], p = s.players[seat];
+  const r = enc.rolls[seat] = enc.rolls[seat] || { faces: [], misses: 0, done: false };
+  r.faces.push(viaBrew ? trait : face);
+  const ok = viaBrew || isHit(face, trait, ch.n === 2);
+  if (ch.r) {
+    if (!ok) { r.misses++; damage(s, seat, 1, `(rolled ${symName(face)})`); }
+    else log(s, `${p.name} rolls ${viaBrew ? 'a brewed ' + ATTRS[ch.c] : symName(face)}: safe.`);
+    if (r.faces.length >= ch.r || !p.alive) {
+      r.done = true;
+      const txt = r.misses ? ch.tf : ch.ts;
+      enc.out.push(`${p.name}: ${r.misses ? `lost ${r.misses} HP` : 'unharmed'}.${txt ? ' ' + txt : ''}`);
+      applyEffects(s, r.misses ? ch.f : ch.s, seat);
+    }
+  } else {
+    r.done = true; r.ok = ok;
+    log(s, `${p.name} ${viaBrew ? 'uses a brew for' : 'rolls ' + symName(face) + ' for'} the ${ATTRS[ch.c]} test: ${ok ? 'success' : 'failure'}.`);
+    const txt = ok ? ch.ts : ch.tf;
+    enc.out.push(`${p.name}: ${ok ? 'success' : 'failure'}.${txt ? ' ' + txt : ''}`);
+    applyEffects(s, ok ? ch.s : ch.f, seat);
+  }
+  finishEncounterIfReady(s);
+}
 function finishEncounterIfReady(s) {
   const enc = s.enc;
-  const pending = enc.need.filter(i => s.players[i].alive && !(i in enc.rolls));
-  if (pending.length || Object.keys(enc.wait).length) return;
   if (checkDefeat(s)) return;
+  if (testRoller(s) >= 0 || s.pending) return;
   if (enc.fight) { const f = enc.fight; enc.fight = null; startCombat(s, f.key, f.mod, false); return; }
   enc.done = true;
 }
 
-function finishCheck(s, seat, r) {
-  const enc = s.enc, ch = encOf(enc.id).choices[enc.choice];
-  enc.rolls[seat] = { faces: r.faces, hits: r.hits, need: r.need, ok: r.ok };
-  const p = s.players[seat];
-  const txt = r.ok ? ch.ts : ch.tf;
-  enc.out.push(`${p.name}: ${r.ok ? 'success' : 'failure'}.${txt ? ' ' + txt : ''}`);
-  applyEffects(s, r.ok ? ch.s : ch.f, seat);
-  if (!r.ok && r.skulls) damage(s, seat, r.skulls, `from skull${r.skulls > 1 ? 's' : ''}`);
-  finishEncounterIfReady(s);
+/* ---------------- Combat ---------------- */
+function startCombat(s, key, mod, boss) {
+  const d = boss ? BOSSES[key] : ENEMIES[key];
+  let dice = d.dice.slice();
+  for (let i = 0; i < s.size; i++) dice.push(d.per);
+  for (let i = 0; i < (mod || 0); i++) dice.push(CHAPTER_DIE[rnd(6)]);
+  for (let i = 0; i < -(mod || 0) && dice.length > 1; i++) dice.splice(rnd(dice.length), 1);
+  dice.sort();
+  s.combat = { key, boss: !!boss, name: d.name, dice, max: dice.length, orig: dice.slice(), dmg: d.dmg, round: 1, rolled: {}, rest: null, block: {},
+    smoke: false, attacks: 0, buckler: {}, last: '', ability: boss ? null : d.ability || null };
+  log(s, `Begin combat! ${d.name}: ${dice.length} chapter dice to break (${dice.map(symName).join(', ')}).`);
+  fx(s, 'combat', {});
 }
+const order = s => { const c = s.combat; return fromYou(s).filter(i => i !== c.rest); };
+function combatRoller(s) { const c = s.combat; if (!c || s.pending) return -1; const o = order(s).find(i => !(i in c.rolled)); return o === undefined ? -1 : o; }
 
-// Apply one hero-die face to the monster.
+function breakDie(s, sym) {
+  const c = s.combat, i = c.dice.indexOf(sym);
+  if (i < 0) return false;
+  if (c.ability === 'reflect') {
+    const f = CHAPTER_DIE[rnd(6)];
+    if (f === sym) { log(s, `The Mirror Wraith's reflection holds: the ${symName(sym)} die stays.`); return false; }
+  }
+  c.dice.splice(i, 1);
+  return true;
+}
 function resolveHeroFace(s, seat, face) {
   const c = s.combat, p = s.players[seat];
-  (c.rolled[seat] = c.rolled[seat] || []).push(face);
-  if (face === 'S') {
-    c.block[seat] = true;
-    c.last = `${p.name} rolls a Shield and braces.`;
-    log(s, `${p.name} rolls a Shield: blocks this round's attack.`);
-  } else {
-    const sym = face[0], count = face.length;
-    let removed = 0;
-    for (let k = 0; k < count; k++) { const i = c.dice.indexOf(sym); if (i >= 0) { c.dice.splice(i, 1); removed++; } }
-    if (removed && sym === 'M' && p.items.includes('blade')) { const i = c.dice.indexOf('M'); if (i >= 0) { c.dice.splice(i, 1); removed++; log(s, `${p.name}'s Iron Blade bites deeper.`); } }
-    c.last = removed ? `${p.name} rolls ${symName(face)} and breaks ${removed} symbol${removed > 1 ? 's' : ''}.` : `${p.name} rolls ${symName(face)}: no match.`;
-    log(s, c.last);
+  c.rolled[seat] = face;
+  const sym = face[0];
+  let broken = 0;
+  for (let k = 0; k < face.length; k++) if (breakDie(s, sym)) broken++;
+  if (broken && c.ability !== 'armour') {
+    for (const key of p.items) {
+      const it = ITEMS[key];
+      if (it.bonus === sym && breakDie(s, sym)) { broken++; log(s, `${p.name}'s ${it.name} strikes again.`); }
+      else if (it.bonus === '*' && c.dice.length && breakDie(s, c.dice.includes(sym) ? sym : c.dice[0])) { broken++; log(s, `${p.name}'s ${it.name} cleaves through.`); }
+    }
   }
+  if (face.length === 2) c.block[seat] = true;
+  c.last = `${p.name} rolls ${symName(face)}${broken ? `, breaking ${broken} di${broken > 1 ? 'ce' : 'e'}` : ': no match'}${face.length === 2 ? ' and raises a shield' : ''}.`;
+  log(s, c.last);
+  fx(s, 'hit', { seat, broken });
   afterCombatAction(s);
 }
-
 function afterCombatAction(s) {
   const c = s.combat; if (!c) return;
   if (c.dice.length === 0) { endCombatWin(s); return; }
-  const need = living(s).filter(i => (c.rolled[i] || []).length < rollsPer(s));
-  if (need.length || Object.keys(c.wait).length) return;
+  if (combatRoller(s) >= 0 || s.pending) return;
   enemyTurn(s);
 }
-
 function enemyTurn(s) {
   const c = s.combat;
   const rule = c.boss ? BOSSES[c.key].rule : null;
+  s._hurt = [];
   if (c.smoke) {
     c.smoke = false; c.last = `Smoke fills the room. ${c.name} cannot attack.`; log(s, c.last);
   } else {
     c.attacks++;
-    let dmg = c.dmg;
+    let dmg = c.dmg + (c.ability === 'enrage' ? c.round - 1 : 0);
     if (rule === 'every3' && c.attacks % 3 === 0) { dmg = 4; log(s, `${c.name} unleashes a firestorm!`); }
-    let targets = living(s);
+    let targets = living(s).filter(i => i !== c.rest || c.ability === 'wail');
     if (rule === 'double') targets = shuffle(targets).slice(0, 2);
     const parts = [];
     for (const t of targets) {
       const p = s.players[t];
       let d = dmg;
-      if (c.block[t]) { if (rule === 'pierce') { d = Math.max(0, d - 1); log(s, `The song pierces ${p.name}'s guard.`); } else { parts.push(`${p.name} blocks`); log(s, `${p.name} blocks the attack.`); continue; } }
+      const blocks = c.block[t] && !(c.ability === 'web' && c.round === 1);
+      if (blocks) {
+        if (rule === 'pierce') d = Math.max(0, d - 1);
+        else if (c.ability === 'plague') d = 1;
+        else { parts.push(`${p.name} blocks`); continue; }
+      } else if (p.items.includes('buckler') && !c.buckler[t]) { c.buckler[t] = true; parts.push(`${p.name}'s buckler blocks`); log(s, `${p.name}'s Buckler takes the blow.`); continue; }
       const before = p.hp;
-      damage(s, t, d, `from ${c.name}`);
-      parts.push(`${p.name} ${before - p.hp ? 'takes ' + (before - p.hp) : 'takes no damage'}`);
+      damage(s, t, d, `to ${c.name}`);
+      parts.push(`${p.name} ${before - p.hp ? 'loses ' + (before - p.hp) : 'is unhurt'}`);
     }
-    c.last = `${c.name} attacks: ${parts.join(', ') || 'no one'}.`;
+    c.last = `${c.name} attacks! ${parts.join(', ') || 'No one is hit'}.`;
+    if (c.ability === 'drain' && s._hurt.length) {
+      const lostW = c.orig.filter(x => x === 'W').length - c.dice.filter(x => x === 'W').length;
+      if (lostW > 0) { c.dice.push('W'); c.dice.sort(); log(s, `${c.name} feeds and regains a Wisdom die.`); }
+    }
   }
+  fx(s, 'attack', { hurt: s._hurt });
+  if (c.rest !== null) heal(s, c.rest, 1);
   if (checkDefeat(s)) return;
   if (rule === 'regen' && c.round % 2 === 0 && c.dice.length < c.max) {
-    const f = CHAPTER_DIE[rnd(6)]; c.dice.push(f); c.dice.sort(); log(s, `${c.name} knits herself back together (+1 ${symName(f)}).`);
+    const f = CHAPTER_DIE[rnd(6)]; c.dice.push(f); c.dice.sort(); log(s, `${c.name} knits herself back together (+1 ${symName(f)} die).`);
   }
-  c.round++; c.rolled = {}; c.block = {};
+  c.round++; c.rolled = {}; c.block = {}; c.rest = null;
 }
-
 function endCombatWin(s) {
   const c = s.combat;
-  log(s, `${c.name} is destroyed!`);
+  log(s, `${c.name} is defeated!`);
   s.combat = null;
+  fx(s, 'win', { boss: c.boss });
   if (c.boss) { s.phase = 'victory'; log(s, 'The gate groans open. Moonlight. Freedom.'); return; }
-  partyItem(s);
-  s.enc.out.push(`${c.name} defeated. The party claims a reward.`);
+  drawItem(s);
+  s.enc.out.push(`${c.name} defeated. Draw one item.`);
   finishEncounterIfReady(s);
 }
 
@@ -798,6 +882,7 @@ function apply(s, a, owns) {
   const P = s.players;
   const seatOK = i => Number.isInteger(i) && P[i] && owns(i);
   const alive = i => P[i] && P[i].alive;
+  s._hurt = [];
   switch (a.t) {
     case 'addHero': {
       if (s.phase !== 'lobby') return 'The run has started.';
@@ -806,7 +891,7 @@ function apply(s, a, owns) {
       if (P.some(p => p.char === a.char)) return 'That character is taken.';
       const c = charOf(a.char);
       const name = String(a.name || '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, 16) || c.name;
-      P.push({ name, char: a.char, cid: a.cid, hp: c.hp, max: c.hp, alive: true, items: ['potion'] });
+      P.push({ name, char: a.char, cid: a.cid, hp: 18, max: 18, alive: true, items: [] });
       return null;
     }
     case 'removeHero': {
@@ -817,153 +902,163 @@ function apply(s, a, owns) {
     case 'opts': {
       if (s.phase !== 'lobby') return 'The run has started.';
       if (!a.host) return 'Only the host sets the rules.';
-      s.opts = { len: a.len === 15 ? 15 : 8, hard: !!a.hard };
+      s.opts = { len: a.len === 8 ? 8 : 15, hard: !!a.hard };
       return null;
     }
     case 'start': {
       if (s.phase !== 'lobby') return 'Already started.';
       if (!a.host) return 'Only the host starts the run.';
-      if (!P.length) return 'Add at least one hero.';
+      if (P.length < 2) return 'Add at least two characters. Playing alone? The rules say a lone prisoner controls two.';
       startRun(s); return null;
     }
   }
   if (s.phase !== 'play') return 'The game is over.';
   const enc = s.enc, c = s.combat;
   switch (a.t) {
+    case 'turn': {
+      if (!s.turn) return 'A chapter is already open.';
+      if (!seatOK(a.seat) || !alive(a.seat)) return 'Choose one of your living heroes.';
+      s.leader = a.seat; s.turn = false;
+      const id = s.step < chapters(s) ? s.deck[s.step] : 'boss';
+      s.enc = { id, choice: null, need: [], rolls: {}, done: false, out: [], fight: null };
+      log(s, `${P[a.seat].name} turns ${id === 'boss' ? 'the final card' : 'chapter ' + (s.step + 1)}.`);
+      fx(s, 'turn', {});
+      return null;
+    }
     case 'choose': {
       if (c || !enc || enc.done || enc.choice !== null) return 'Not now.';
-      if (!seatOK(s.leader)) return 'Only the leader chooses.';
-      if (enc.id === 'boss') { enc.choice = 0; log(s, `${P[s.leader].name} leads the party into the final chamber.`); startCombat(s, s.boss, 0, true); return null; }
+      if (!seatOK(s.leader)) return 'The hero who turned the card makes the choice.';
+      if (enc.id === 'boss') { enc.choice = 0; log(s, `The party faces ${BOSSES[s.boss].name}.`); startCombat(s, s.boss, 0, true); return null; }
       const ch = encOf(enc.id).choices[a.i]; if (!ch) return 'Bad choice.';
       enc.choice = a.i;
       log(s, `${P[s.leader].name} chooses: ${ch.l}.`);
       if (ch.t) enc.out.push(ch.t);
       applyEffects(s, ch.e, s.leader);
       if (checkDefeat(s)) return null;
-      if (ch.c) enc.need = ch.m === 'each' ? living(s) : [s.leader];
+      if (ch.c) enc.need = ch.m === 'each' ? fromYou(s) : [s.leader];
       finishEncounterIfReady(s);
       return null;
     }
     case 'roll': {
-      if (c || !enc || enc.done || enc.choice === null) return 'Nothing to roll for.';
-      if (!seatOK(a.seat) || !alive(a.seat)) return 'Not your hero.';
-      if (!enc.need.includes(a.seat) || a.seat in enc.rolls || a.seat in enc.wait) return 'Already rolled.';
+      if (c) {
+        if (combatRoller(s) !== a.seat) return 'It is not your roll yet.';
+        if (!seatOK(a.seat)) return 'Not your hero.';
+        const face = rollFace(s, a.seat);
+        if (!c.dice.includes(face[0]) && face.length === 1 && P[a.seat].items.includes('coin')) { s.pending = { seat: a.seat, face, ctx: 'combat' }; return null; }
+        resolveHeroFace(s, a.seat, face); return null;
+      }
+      if (testRoller(s) !== a.seat || s.pending) return 'It is not your roll yet.';
+      if (!seatOK(a.seat)) return 'Not your hero.';
       const ch = encOf(enc.id).choices[enc.choice];
-      const r = rollCheck(s, a.seat, ch.c, ch.n || 1);
-      if (!r.ok && P[a.seat].items.includes('coin')) { enc.wait[a.seat] = { faces: r.faces, attr: ch.c, need: r.need }; return null; }
-      finishCheck(s, a.seat, r); return null;
-    }
-    case 'hroll': {
-      if (!c) return 'Not in combat.';
-      if (!seatOK(a.seat) || !alive(a.seat)) return 'Not your hero.';
-      if ((c.rolled[a.seat] || []).length >= rollsPer(s) || a.seat in c.wait) return 'Already rolled this round.';
-      const face = rollHero(s, a.seat);
-      const ch = charOf(P[a.seat].char);
-      const misses = face !== 'S' && !c.dice.includes(face[0]);
-      if (misses && P[a.seat].items.includes('coin')) { c.wait[a.seat] = { face }; return null; }
-      resolveHeroFace(s, a.seat, face); void ch; return null;
+      const face = rollFace(s, a.seat);
+      if (!isHit(face, TRAIT[ch.c], ch.n === 2) && P[a.seat].items.includes('coin')) { s.pending = { seat: a.seat, face, ctx: 'test' }; return null; }
+      recordTestFace(s, a.seat, face); return null;
     }
     case 'reroll': {
-      if (!seatOK(a.seat)) return 'Not your hero.';
-      const p = P[a.seat];
-      if (c && a.seat in c.wait) {
-        const w = c.wait[a.seat]; delete c.wait[a.seat];
-        const ci = p.items.indexOf('coin');
-        if (a.use && ci >= 0) { p.items.splice(ci, 1); log(s, `${p.name} flips the Lucky Coin and rerolls.`); resolveHeroFace(s, a.seat, rollHero(s, a.seat)); }
-        else resolveHeroFace(s, a.seat, w.face);
-        return null;
-      }
-      if (enc && a.seat in enc.wait) {
-        const w = enc.wait[a.seat]; delete enc.wait[a.seat];
-        const ci = p.items.indexOf('coin');
-        if (a.use && ci >= 0) { p.items.splice(ci, 1); log(s, `${p.name} flips the Lucky Coin and rerolls the misses.`); finishCheck(s, a.seat, rollCheck(s, a.seat, w.attr, w.need, w.faces)); }
-        else finishCheck(s, a.seat, s.roll && s.roll.seat === a.seat ? s.roll : { faces: w.faces, hits: 0, need: w.need, ok: false, skulls: w.faces.filter(f => f === 'X').length });
-        return null;
-      }
-      return 'No roll to decide.';
+      const w = s.pending;
+      if (!w || w.seat !== a.seat || !seatOK(a.seat)) return 'No roll to decide.';
+      s.pending = null;
+      let face = w.face;
+      const ci = P[a.seat].items.indexOf('coin');
+      if (a.use && ci >= 0) { P[a.seat].items.splice(ci, 1); log(s, `${P[a.seat].name} flips the Lucky Coin and rolls again.`); face = rollFace(s, a.seat); }
+      if (w.ctx === 'combat') resolveHeroFace(s, a.seat, face); else recordTestFace(s, a.seat, face);
+      return null;
+    }
+    case 'rest': {
+      if (!c) return 'You can only rest in combat.';
+      if (!seatOK(a.seat) || !alive(a.seat)) return 'Not your hero.';
+      if (Object.keys(c.rolled).length || s.pending) return 'Rest before anyone rolls this round.';
+      if (c.rest !== null) return 'Only one hero may rest each round.';
+      c.rest = a.seat; log(s, `${P[a.seat].name} rests this round.`);
+      if (order(s).length === 0) enemyTurn(s);
+      return null;
     }
     case 'item': {
       if (!seatOK(a.seat) || !alive(a.seat)) return 'Not your hero.';
       const p = P[a.seat], key = p.items[a.i], it = ITEMS[key];
       if (!it) return 'No such item.';
-      if (!c && it.combat) return 'Only usable in combat.';
+      if (c && c.rest === a.seat) return 'Resting heroes cannot use items.';
       if (it.use === 'passive') return 'This item works on its own.';
+      if (it.combat && !c) return 'Only usable in combat.';
       if (it.use === 'heal') {
-        const tgt = it.target === 'self' ? a.seat : a.to;
-        if (!P[tgt] || !P[tgt].alive) return 'Choose a living hero.';
-        if (P[tgt].hp >= P[tgt].max) return `${P[tgt].name} is already at full health.`;
-        p.items.splice(a.i, 1); log(s, `${p.name} uses ${it.name}${tgt !== a.seat ? ' on ' + P[tgt].name : ''}.`); heal(s, tgt, it.n);
-        if (c) c.last = `${p.name} uses ${it.name}.`;
+        if (p.hp >= p.max) return `${p.name} is already at full health.`;
+        p.items.splice(a.i, 1); log(s, `${p.name} uses ${it.name}.`); heal(s, a.seat, it.n);
+      } else if (it.use === 'brew') {
+        if (c) {
+          if (!c.dice.includes(it.sym)) return `The enemy has no ${symName(it.sym)} dice left.`;
+          p.items.splice(a.i, 1); breakDie(s, it.sym); c.last = `${p.name} drinks the ${it.name}, breaking a ${symName(it.sym)} die.`; log(s, c.last); fx(s, 'hit', { seat: a.seat, broken: 1 });
+          afterCombatAction(s);
+        } else {
+          if (testRoller(s) !== a.seat || s.pending) return 'Use a brew when it is your turn to roll a test.';
+          const ch = encOf(enc.id).choices[enc.choice];
+          if (TRAIT[ch.c] !== it.sym) return `This test needs ${ATTRS[ch.c]}.`;
+          if (ch.n === 2) return 'A brew cannot make a double.';
+          p.items.splice(a.i, 1); recordTestFace(s, a.seat, it.sym, true);
+        }
       } else if (it.use === 'fire') {
         p.items.splice(a.i, 1);
         let burned = 0;
-        for (let k = 0; k < it.n && c.dice.length; k++) {
-          const counts = {}; c.dice.forEach(d => counts[d] = (counts[d] || 0) + 1);
-          const sym = Object.keys(counts).sort((x, y) => counts[y] - counts[x])[0];
-          c.dice.splice(c.dice.indexOf(sym), 1); burned++;
-        }
-        c.last = `${p.name} hurls a Fire Flask, burning away ${burned} symbol${burned > 1 ? 's' : ''}.`; log(s, c.last);
+        for (let k = 0; k < it.n && c.dice.length; k++) { c.dice.splice(0, 1); burned++; }
+        c.last = `${p.name} hurls a Fire Flask, breaking ${burned} di${burned > 1 ? 'ce' : 'e'}.`; log(s, c.last); fx(s, 'hit', { seat: a.seat, broken: burned });
         afterCombatAction(s);
       } else if (it.use === 'smoke') {
-        p.items.splice(a.i, 1); c.smoke = true; c.last = `${p.name} throws a Smoke Bomb.`; log(s, `${p.name} throws a Smoke Bomb. The next attack is prevented.`);
+        p.items.splice(a.i, 1); c.smoke = true; c.last = `${p.name} smashes a Smoke Pot.`; log(s, `${p.name} smashes a Smoke Pot: no attack this round.`);
       }
       return null;
     }
-    case 'give': {
-      if (c) return 'You cannot trade during combat.';
-      if (enc && Object.keys(enc.wait).length) return 'Finish the current roll first.';
+    case 'take': case 'discard': case 'drop': case 'give': {
+      const between = !c && (s.turn || (enc && enc.done) || s.loot.length > 0) && !s.pending;
+      if (!between) return 'Trading is only allowed between chapters or when items are drawn.';
+      if (a.t === 'discard') { if (!s.loot[a.i]) return 'No such item.'; log(s, `${ITEMS[s.loot[a.i]].name} is left behind.`); s.loot.splice(a.i, 1); return null; }
       if (!seatOK(a.seat) || !alive(a.seat)) return 'Not your hero.';
-      const p = P[a.seat], key = p.items[a.i];
-      if (!key) return 'No such item.';
+      const p = P[a.seat];
+      if (a.t === 'take') {
+        const key = s.loot[a.i]; if (!key) return 'No such item.';
+        if (handsUsed(p) + ITEMS[key].hands > 2) return `${p.name}'s hands are full. Set an item down first.`;
+        s.loot.splice(a.i, 1); p.items.push(key); log(s, `${p.name} takes the ${ITEMS[key].name}.`); return null;
+      }
+      const key = p.items[a.i]; if (!key) return 'No such item.';
+      if (a.t === 'drop') { p.items.splice(a.i, 1); s.loot.push(key); log(s, `${p.name} sets down the ${ITEMS[key].name}.`); return null; }
       const q = P[a.to];
       if (!q || !q.alive || a.to === a.seat) return 'Choose another living hero.';
-      if (q.items.length >= 3) return `${q.name} cannot carry more.`;
-      p.items.splice(a.i, 1); q.items.push(key); log(s, `${p.name} gives ${ITEMS[key].name} to ${q.name}.`);
+      if (handsUsed(q) + ITEMS[key].hands > 2) return `${q.name}'s hands are full.`;
+      p.items.splice(a.i, 1); q.items.push(key); log(s, `${p.name} hands the ${ITEMS[key].name} to ${q.name}.`);
       return null;
     }
     case 'next': {
-      if (c || !enc || !enc.done) return 'Resolve this chapter first.';
+      if (c || !enc || !enc.done) return 'Complete this chapter first.';
       if (!living(s).some(i => owns(i))) return 'Not your turn.';
-      s.step++;
-      const l = living(s); const after = l.find(i => i > s.leader);
-      s.leader = after !== undefined ? after : l[0];
-      enterStep(s);
+      if (s.loot.length) { log(s, `Left behind: ${s.loot.map(k => ITEMS[k].name).join(', ')}.`); s.loot = []; }
+      s.step++; s.turn = true; s.enc = null;
       return null;
     }
   }
   return 'Unknown action.';
 }
 
-function rollHero(s, seat) {
-  const p = s.players[seat], die = charOf(p.char).die, face = die[rnd(6)];
-  s.rn++;
-  s.roll = { n: s.rn, seat, kind: 'hero', faces: [face] };
-  return face;
-}
-
-/* Describe a choice for the card */
 function describeChoice(ch) {
   const fx = list => (list || []).map(e => {
     const [k, a, b] = e.split(':');
-    return k === 'dmg' ? `${a} damage` : k === 'dmgAll' ? `${a} damage to everyone` : k === 'heal' ? `heal ${a}` : k === 'healAll' ? `everyone heals ${a}` :
-      k === 'item' ? (a ? ITEMS[a].name : 'random item') : k === 'itemParty' ? 'item for the party' :
-      k === 'fight' ? `fight ${ENEMIES[a].name}${+b < 0 ? ' (wounded)' : +b > 0 ? ' (enraged)' : ''}` : '';
+    return k === 'dmg' ? `lose ${a} HP` : k === 'dmgAll' ? `everyone loses ${a} HP` : k === 'heal' ? `gain ${a} HP` : k === 'healAll' ? `everyone gains ${a} HP` :
+      k === 'item' ? (a ? ITEMS[a].name : 'draw an item') : k === 'itemParty' ? 'draw an item' :
+      k === 'fight' ? `combat: ${ENEMIES[a].name}${+b < 0 ? ' (wounded)' : +b > 0 ? ' (enraged)' : ''}` : '';
   }).filter(Boolean).join(', ');
+  const who = ch.m === 'each' ? 'each player rolls' : 'you roll';
   const parts = [];
   if (ch.e && ch.e.length) parts.push(fx(ch.e));
-  if (ch.c) {
-    const n = ch.n || 1;
-    parts.push(`${ATTRS[ch.c]} check: ${n} symbol${n > 1 ? 's' : ''}, ${ch.m === 'each' ? 'every hero rolls' : 'leader rolls'}`);
+  if (ch.c && ch.r) parts.push(`${who} ${ch.r} times: lose 1 HP for each roll that is not ${ATTRS[ch.c]}`);
+  else if (ch.c) {
+    parts.push(`${who} for ${ch.n === 2 ? 'a double ' : ''}${ATTRS[ch.c]}`);
     if (ch.s && ch.s.length) parts.push('Success: ' + fx(ch.s));
-    if (ch.f && ch.f.length) parts.push('Failure: ' + fx(ch.f) + ' + 1 per skull');
-    else parts.push('Failure: 1 damage per skull');
+    if (ch.f && ch.f.length) parts.push('Failure: ' + fx(ch.f));
   }
-  if (!parts.length) parts.push('No check, no reward');
+  if (ch.r && ch.f && ch.f.length) parts.push('If hurt: ' + fx(ch.f));
+  if (!parts.length) parts.push('No test');
   const out = parts.join(' · ');
   return out.charAt(0).toUpperCase() + out.slice(1);
 }
 
-if (typeof module !== 'undefined') module.exports = { rollsPer, CHARS, ATTRS, ITEMS, ENEMIES, BOSSES, ENCOUNTERS, CATS, newState, apply, describeChoice, living, encOf, charOf, areaOf, symName, FATE_DIE };
+if (typeof module !== 'undefined') module.exports = { CHARS, ATTRS, ITEMS, ENEMIES, BOSSES, ENCOUNTERS, CATS, TRAIT, newState, apply, describeChoice, living, encOf, charOf, areaOf, symName, testRoller, combatRoller, handsUsed };
 
 </script>
 <script>
@@ -1088,8 +1183,65 @@ const AREA_ART = {
 const monsterSVG = key => `<svg class="mon" viewBox="0 0 160 160" role="img" aria-label="Illustration">${MONSTER_ART[key] || ''}</svg>`;
 const areaSVG = key => `<svg class="area" viewBox="0 0 320 140" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration of the area">${AREA_ART[key] || AREA_ART.hall}</svg>`;
 
+/* ---------- Retro print look: compose a scene, then 1-bit dither it on a canvas ---------- */
+const MOOD = `<defs><radialGradient id="vg" cx=".5" cy=".55" r=".75"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></radialGradient>
+  <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  <linearGradient id="fog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".45" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient></defs>`;
+function sceneSVG(kind, key, area) {
+  const W = 320, H = kind === 'area' ? 150 : 200;
+  let body;
+  if (kind === 'area') body = `<g transform="translate(0 5)">${AREA_ART[key] || AREA_ART.hall}</g><rect width="${W}" height="${H}" fill="url(#fog)"/>`;
+  else body = `<rect width="${W}" height="${H}" fill="#120c08"/><g transform="translate(0 0) scale(1 1.43)" color="#7d6d55">${AREA_ART[area] || AREA_ART.hall}</g>
+    <rect width="${W}" height="${H}" fill="#000" opacity=".35"/><ellipse cx="160" cy="120" rx="120" ry="95" fill="url(#glow)" opacity=".55"/><ellipse cx="160" cy="186" rx="90" ry="12" fill="#000" opacity=".6"/>
+    <style>.halo *{stroke:#efe4c8 !important;fill:#efe4c8 !important;stroke-width:11px !important;stroke-linejoin:round}</style>
+    <g transform="translate(64 14) scale(1.2)"><g class="halo">${MONSTER_ART[key] || ''}</g>${MONSTER_ART[key] || ''}</g>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" color="#120c08">${MOOD}<rect width="${W}" height="${H}" fill="#efe4c8"/>${body}<rect width="${W}" height="${H}" fill="url(#vg)"/></svg>`;
+}
+const ART_CACHE = new Map();
+const BAYER = [0, 32, 8, 40, 2, 34, 10, 42, 48, 16, 56, 24, 50, 18, 58, 26, 12, 44, 4, 36, 14, 46, 6, 38, 60, 28, 52, 20, 62, 30, 54, 22, 3, 35, 11, 43, 1, 33, 9, 41, 51, 19, 59, 27, 49, 17, 57, 25, 15, 47, 7, 39, 13, 45, 5, 37, 63, 31, 55, 23, 61, 29, 53, 21];
+function ditherArt(id) {
+  if (ART_CACHE.has(id)) return ART_CACHE.get(id);
+  const [kind, key, area] = id.split(':');
+  const p = new Promise(resolve => {
+    const svg = sceneSVG(kind, key, area);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const w = img.width, h = img.height, cv = document.createElement('canvas');
+        cv.width = w; cv.height = h;
+        const g = cv.getContext('2d'); g.drawImage(img, 0, 0);
+        const d = g.getImageData(0, 0, w, h), px = d.data;
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+          const o = (y * w + x) * 4, r = px[o], gg = px[o + 1], b = px[o + 2];
+          const red = r > 90 && r > gg * 1.7 && r > b * 1.7;
+          const lum = (0.3 * r + 0.59 * gg + 0.11 * b) / 255;
+          const t = (BAYER[(y & 7) * 8 + (x & 7)] + 0.5) / 64;
+          let c;
+          if (red) c = lum * 1.6 > t * 0.9 ? [178, 34, 28] : [18, 12, 8];
+          else c = lum > t ? [236, 225, 198] : [18, 12, 8];
+          px[o] = c[0]; px[o + 1] = c[1]; px[o + 2] = c[2]; px[o + 3] = 255;
+        }
+        g.putImageData(d, 0, 0);
+        resolve(cv.toDataURL('image/png'));
+      } catch (e) { resolve('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg)); }
+    };
+    img.onerror = () => resolve('');
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  });
+  ART_CACHE.set(id, p);
+  return p;
+}
+const artImg = (id, cls, alt) => `<img class="art ${cls}" data-art="${id}" alt="${alt || ''}" width="320" height="${id.startsWith('area') ? 150 : 200}">`;
+function hydrateArt(root) {
+  root.querySelectorAll('img[data-art]').forEach(el => {
+    if (el.getAttribute('src')) return;
+    ditherArt(el.dataset.art).then(url => { if (url && el.isConnected) el.src = url; });
+  });
+}
+
 /* Dice face symbols (24x24) */
 const FACE_ICON = {
+  C: '<path d="M12 2 l2.5 9 h-5Z" fill="currentColor"/><path d="M7 12 h10 M12 12 v5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="19.5" r="2" fill="currentColor"/>',
   M: '<path d="M7 20 v-7 q0 -3 3 -3 h7 q2 0 2 2 v4 q0 4 -4 4Z M8 10 v-4 a1.5 1.5 0 0 1 3 0 v4 M11 10 v-5 a1.5 1.5 0 0 1 3 0 v5 M14 10 v-4 a1.5 1.5 0 0 1 3 0 v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
   A: '<path d="M5 20 q8 -2 10 -8 l4 -8 M10 18 q4 -6 2 -12 M15 12 l5 1 M8 14 l-4 -2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>',
   W: '<path d="M2 12 s4 -7 10 -7 s10 7 10 7 s-4 7 -10 7 s-10 -7 -10 -7Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/>',
@@ -1099,11 +1251,11 @@ const FACE_ICON = {
   '-': ''
 };
 function dieFace(face, cls = '') {
-  const red = face === 'X';
-  const inner = face && face.length === 2 && face[0] === face[1]
-    ? `<g transform="translate(8 10) scale(1.6)">${FACE_ICON[face[0]]}</g><g transform="translate(52 52) scale(1.6)">${FACE_ICON[face[0]]}</g>`
+  const dbl = face && face.length === 2;
+  const inner = dbl
+    ? `<g transform="translate(6 6) scale(1.55)">${FACE_ICON[face[0]]}</g><g transform="translate(50 50) scale(1.55)">${FACE_ICON[face[0]]}</g><g transform="translate(58 6) scale(1.2)" style="color:#a3241d">${FACE_ICON.S}</g>`
     : `<g transform="translate(24 24) scale(2.2)">${FACE_ICON[face] || ''}</g>`;
-  return `<svg class="die ${cls}" viewBox="0 0 100 100" aria-label="${face}"><rect x="4" y="4" width="92" height="92" rx="18" fill="#efe2c2" stroke="#6b5534" stroke-width="4"/><g style="color:${red ? '#a3241d' : '#1b120a'}">${inner}</g></svg>`;
+  return `<svg class="die ${cls}" viewBox="0 0 100 100" role="img" aria-label="${face}"><rect x="4" y="4" width="92" height="92" rx="16" fill="#efe2c2" stroke="#2a1f15" stroke-width="5"/><g style="color:#1b120a">${inner}</g></svg>`;
 }
 
 </script>
@@ -1136,6 +1288,17 @@ const ART = {
 };
 const art = k => `<svg class="art" viewBox="0 0 64 64" aria-hidden="true">${ART[k] || ''}</svg>`;
 const IICON = {
+  bread: '<path d="M4 14 q0 -7 8 -7 q8 0 8 7 v4 h-16Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 10 l1 3 M14 10 l1 3" stroke="currentColor" stroke-width="1.5"/>',
+  apple: '<path d="M12 7 q-7 -3 -7 5 q0 8 7 8 q7 0 7 -8 q0 -8 -7 -5Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7 q0 -3 3 -4" stroke="currentColor" stroke-width="1.6" fill="none"/>',
+  draught: '<path d="M9 3h6M10 3v5l-5 9a3 3 0 0 0 3 4h8a3 3 0 0 0 3-4l-5-9V3" stroke="currentColor" stroke-width="2" fill="none"/><path d="M7 15h10l2 3H5z" fill="#c93a2f"/>',
+  brewM: '<path d="M9 3h6v4l3 4v9h-12v-9l3-4Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 13 h8 v6 h-8Z" fill="#c9a45c"/>',
+  brewC: '<path d="M9 3h6v4l3 4v9h-12v-9l3-4Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 13 h8 v6 h-8Z" fill="#6f8f4e"/>',
+  brewW: '<path d="M9 3h6v4l3 4v9h-12v-9l3-4Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 13 h8 v6 h-8Z" fill="#7aa0c9"/>',
+  mace: '<circle cx="15" cy="8" r="4" fill="currentColor"/><path d="M13 10 l-9 10" stroke="currentColor" stroke-width="2.4"/>',
+  dagger: '<path d="M19 4 l-9 9 M8 11 l4 4 M9 14 l-5 5" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/>',
+  wand: '<path d="M5 19 l11 -11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="17.5" cy="6.5" r="2.5" fill="#7aa0c9"/>',
+  axe: '<path d="M6 20 l12 -14" stroke="currentColor" stroke-width="2.4"/><path d="M14 4 q6 0 6 7 q-4 -1 -7 -3Z" fill="currentColor"/>',
+  buckler: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/>',
   potion: '<path d="M9 3h6M10 3v5l-5 9a3 3 0 0 0 3 4h8a3 3 0 0 0 3-4l-5-9V3" stroke="currentColor" stroke-width="2" fill="none"/><path d="M7 15h10l2 3H5z" fill="#c93a2f"/>',
   blade: '<path d="M18 3l3 3-11 11-3-3zM7 14l3 3-3 3-3-3zM5 19l-2 2" stroke="currentColor" stroke-width="2" fill="none"/>',
   shield: '<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z" stroke="currentColor" stroke-width="2" fill="none"/>',
@@ -1312,7 +1475,7 @@ function quit() {
 }
 function backToLobby() {
   const keep = S.players.map(p => ({ name: p.name, char: p.char, cid: p.cid }));
-  const opts = S.opts; S = newState(); if (opts) S.opts = opts; keep.forEach(p => { const c = charOf(p.char); S.players.push({ ...p, hp: c.hp, max: c.hp, alive: true, items: ['potion'] }); });
+  const opts = S.opts; S = newState(); if (opts) S.opts = opts; keep.forEach(p => S.players.push({ ...p, hp: 18, max: 18, alive: true, items: [] }));
   ui.modal = null; commit();
 }
 
@@ -1336,6 +1499,8 @@ function render() {
   $('modal').innerHTML = ui.modal ? viewModal() : '';
   if (focusId && $(focusId)) { const el = $(focusId); el.focus(); if (el.setSelectionRange && el.value) try { el.setSelectionRange(el.value.length, el.value.length); } catch (e) {} }
   if (S && S.roll && S.roll.n !== ui.shownRoll) { ui.shownRoll = S.roll.n; showRoll(S.roll); }
+  hydrateArt(document);
+  if (S && S.fx && S.fx.n !== ui.fxSeen) { const first = ui.fxSeen === undefined; ui.fxSeen = S.fx.n; if (!first) runFx(S.fx); }
 }
 
 function statusTag() {
@@ -1352,7 +1517,7 @@ function viewTitle() {
   const cont = sv && sv.mode ? `<button class="primary" data-a="resume">Continue ${sv.mode === 'local' ? 'saved game' : sv.mode === 'host' ? 'hosting room ' + esc(sv.code) : 'room ' + esc(sv.code)}</button>` : '';
   return `<div class="bar"><h1 class="fell">The Cursed Keep</h1><claude-people></claude-people><claude-share></claude-share><button data-a="rules">Rules</button></div>
   <div class="hero"><svg viewBox="0 0 220 120" width="220" height="120" aria-hidden="true"><path d="M20 118V50h16v-14h12v14h16V30h12v-12h10v12h12v20h16V36h12v14h16v68" fill="none" stroke="#6b5534" stroke-width="3"/><path d="M100 118V84a10 10 0 0 1 20 0v34" fill="#a3241d"/><path d="M30 64h6M180 64h6M106 46h8" stroke="#c9a45c" stroke-width="3"/><circle cx="170" cy="22" r="10" fill="#e7d8b6"/></svg>
-  <h1>Escape the Cursed Keep</h1><p>A cooperative escape for 1 to 4 prisoners. Eight encounters stand between you and the gate, and something waits at the end.</p></div>
+  <h1>Escape the Cursed Keep</h1><p>A cooperative escape for 1 to 4 prisoners. Fifteen chapters stand between you and the gate, and something waits at the end.</p></div>
   <div class="menu">${cont}
     <button class="${cont ? '' : 'primary'}" data-a="local">Play on this device</button>
     <button data-a="host">Host a room for other devices</button>
@@ -1368,32 +1533,69 @@ function viewConnecting() {
   <p>${net.ch && net.ch.dead ? 'This device was refused a connection (' + esc(net.ch.dead) + '). The host needs to invite you to this page by email, with permission to edit if offered.' : long ? 'Still looking. Check the code, and make sure the host has the game open on their screen.' : 'Waiting for the host\'s game to appear.'}</p></div>`;
 }
 
+/* ---------------- Dice roll theatre: one roll at a time, everyone watches ---------------- */
+let rollBusyUntil = 0;
 function showRoll(r) {
   const box = $('dice'), p = S.players[r.seat];
+  if (!p) return;
   clearInterval(spinT); clearTimeout(diceT);
-  box.classList.remove('hide');
+  const pool = charOf(p.char).die;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const hero = r.kind === 'hero';
-  const pool = hero ? charOf(p.char).die : FATE_DIE;
-  const title = `${esc(p ? p.name : '')} ${hero ? 'rolls their hero die' : 'rolls for ' + (ATTRS[r.attr] || '')}`;
+  box.className = 'dicebox show';
+  document.body.classList.add('rolling');
+  const head = `<div class="res"><div class="who">${esc(p.name)} rolls…</div>`;
   const final = () => {
     clearInterval(spinT);
-    const verdict = hero ? symName(r.faces[0]) : `${r.hits}/${r.need} · ${r.ok ? 'Success' : 'Failure'}`;
-    box.innerHTML = `<div class="tray">${r.faces.map(f => dieFace(f, hero || f === r.want || f === '*' ? 'hit' : '')).join('')}</div><div class="res"><div>${title}</div><div class="big ${hero || r.ok ? 'ok' : 'no'}">${verdict}</div></div>`;
-    diceT = setTimeout(() => box.classList.add('hide'), 2800);
+    const dbl = r.face.length === 2;
+    box.innerHTML = `<div class="tray">${dieFace(r.face, 'land')}</div>${head}<div class="big">${symName(r.face)}${dbl ? ' <span class="shieldtag">+ shield</span>' : ''}</div></div>`;
+    setTimeout(() => document.body.classList.remove('rolling'), 350);
+    diceT = setTimeout(() => { box.className = 'dicebox'; }, 1500);
   };
+  rollBusyUntil = Date.now() + (reduce ? 300 : 1900);
   if (reduce) return final();
-  spinT = setInterval(() => { box.innerHTML = `<div class="tray">${r.faces.map(() => dieFace(pool[Math.floor(Math.random() * pool.length)], 'spin')).join('')}</div><div class="res"><div>${title}</div><div class="big">…</div></div>`; }, 90);
-  setTimeout(final, 800);
+  let k = 0;
+  spinT = setInterval(() => { box.innerHTML = `<div class="tray">${dieFace(pool[k++ % 6], 'tumble')}</div>${head}<div class="big">&nbsp;</div></div>`; }, 85);
+  setTimeout(final, 700);
+}
+
+/* ---------------- Effects: card flips, shattered dice, monster strikes ---------------- */
+function runFx(f) {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wait = Math.max(0, rollBusyUntil - Date.now() - 1100);
+  setTimeout(() => {
+    const card = document.querySelector('.card');
+    if (f.kind === 'turn' || f.kind === 'combat') { if (card && !reduce) { card.classList.remove('flip'); void card.offsetWidth; card.classList.add('flip'); } }
+    if (f.kind === 'hit' && f.broken) {
+      const row = document.querySelector('.enemydice');
+      if (row && !reduce) { row.classList.remove('crack'); void row.offsetWidth; row.classList.add('crack'); }
+      floatText(row, `${f.broken} die${f.broken > 1 ? 's' : ''} broken`, 'good');
+    }
+    if (f.kind === 'attack') {
+      document.body.classList.remove('struck'); void document.body.offsetWidth;
+      if (!reduce) document.body.classList.add('struck');
+      (f.hurt || []).forEach(([seat, n]) => floatText(document.querySelector(`.hero-c[data-seat="${seat}"]`), `−${n} HP`, 'bad'));
+      const art = document.querySelector('.card .art.scene');
+      if (art && !reduce) { art.classList.remove('lunge'); void art.offsetWidth; art.classList.add('lunge'); }
+    }
+    if (f.kind === 'win') { document.body.classList.remove('triumph'); void document.body.offsetWidth; if (!reduce) document.body.classList.add('triumph'); }
+  }, wait);
+}
+function floatText(el, txt, kind) {
+  if (!el) return;
+  const r = el.getBoundingClientRect(), d = document.createElement('div');
+  d.className = 'floaty ' + kind; d.textContent = txt;
+  d.style.left = (r.left + r.width / 2) + 'px'; d.style.top = (r.top + Math.min(r.height / 2, 60)) + 'px';
+  document.body.appendChild(d); setTimeout(() => d.remove(), 1600);
 }
 
 const miniDie = (f, cls = '') => dieFace(f, 'mini ' + cls);
+const traitBadges = c => { const t = traitCount(c); return `<span class="tb">${dieFace('M', 'inline')}${t.M}</span><span class="tb">${dieFace('C', 'inline')}${t.C}</span><span class="tb">${dieFace('W', 'inline')}${t.W}</span>`; };
 function charGrid(taken) {
   return `<div class="chars">${CHARS.map(c => {
     const t = taken.includes(c.id);
     return `<button class="ch ${ui.pick === c.id ? 'sel' : ''}" data-a="pick" data-c="${c.id}" ${t ? 'disabled' : ''} aria-pressed="${ui.pick === c.id}">
-      <b>${c.name}</b><div class="stats"><span>${c.hp} HP</span>${Object.keys(ATTRS).map(k => `<span class="${c[k] ? '' : 'z'}">${ATTRS[k]} ${sign(c[k])}</span>`).join('')}</div>
-      <div class="dierow" aria-label="Hero die faces">${c.die.map(f => miniDie(f)).join('')}</div>
+      <b>${c.name}</b><div class="stats">${traitBadges(c)}</div>
+      <div class="dierow" aria-label="Character die faces">${c.die.map(f => miniDie(f)).join('')}</div>
       <small>${t ? 'Taken' : c.blurb}</small></button>`;
   }).join('')}</div>`;
 }
@@ -1401,128 +1603,149 @@ function viewLobby() {
   const P = S.players, taken = P.map(p => p.char);
   const isHostish = net.mode !== 'guest';
   const online = net.mode !== 'local';
-  const o = S.opts || { len: 8, hard: false };
+  const o = S.opts || { len: 15, hard: true };
+  const hp = HP_TABLE[Math.max(1, P.length)] || 12;
   const codeBox = online ? `<div class="panel" style="text-align:center"><div class="note">Room code</div><div class="code">${esc(net.code)}</div>
-    <p class="note">Friends open this same game page, tap <b>Join room</b> and type the code. Each device adds its own hero.</p></div>` : '';
+    <p class="note">Friends open this same game page, tap <b>Join room</b> and type the code. Each device adds its own character.</p></div>` : '';
   const optBox = `<div class="panel"><h2 style="font-size:26px;margin-bottom:8px">The castle</h2>
-    ${isHostish ? `<div class="seg" role="group" aria-label="Length"><button class="${o.len === 8 ? 'on' : ''}" data-a="opt" data-len="8" data-hard="${o.hard ? 1 : 0}">Short · 8 chapters</button><button class="${o.len === 15 ? 'on' : ''}" data-a="opt" data-len="15" data-hard="${o.hard ? 1 : 0}">Full · 15 chapters</button></div>
-    <div class="seg" role="group" aria-label="Death rule" style="margin-top:8px"><button class="${!o.hard ? 'on' : ''}" data-a="opt" data-len="${o.len}" data-hard="0">Survivors fight on</button><button class="${o.hard ? 'on' : ''}" data-a="opt" data-len="${o.len}" data-hard="1">One death ends it</button></div>`
-    : `<p>${o.len} chapters, then the boss. ${o.hard ? 'If any hero falls, the escape ends.' : 'Survivors fight on if a hero falls.'}</p>`}
-    <p class="note" style="margin-bottom:0">Smaller parties get extra health, as in the tabletop game.</p></div>`;
+    ${isHostish ? `<div class="seg" role="group" aria-label="Length"><button class="${o.len === 15 ? 'on' : ''}" data-a="opt" data-len="15" data-hard="${o.hard ? 1 : 0}">Full · 15 chapters</button><button class="${o.len === 8 ? 'on' : ''}" data-a="opt" data-len="8" data-hard="${o.hard ? 1 : 0}">Short · 8 chapters</button></div>
+    <div class="seg" role="group" aria-label="Death rule" style="margin-top:8px"><button class="${o.hard ? 'on' : ''}" data-a="opt" data-len="${o.len}" data-hard="1">Rulebook: one death ends it</button><button class="${!o.hard ? 'on' : ''}" data-a="opt" data-len="${o.len}" data-hard="0">House rule: survivors fight on</button></div>`
+    : `<p>${o.len} chapters, then the boss. ${o.hard ? 'If anyone is killed, the escape fails.' : 'House rule: survivors fight on.'}</p>`}
+    <p class="note" style="margin-bottom:0">Each character starts with <b>${hp} HP</b> (18 for 1–2 characters, 14 for 3, 12 for 4). Playing alone? Control two characters, as the rules say.</p></div>`;
   return `<div class="bar"><h1 class="fell">${online ? 'Gather the prisoners' : 'Choose your prisoners'}</h1>${statusTag()}<button data-a="rules">Rules</button><button data-a="${net.mode === 'guest' ? 'leave' : 'quitc'}">${net.mode === 'guest' ? 'Leave' : 'Quit'}</button></div>
   <div class="grid2">
-    <div class="panel"><h2 style="font-size:28px;margin-bottom:10px">Add a hero${online ? ' from this device' : ''}</h2>
-      ${P.length >= 4 ? '<p>The party is full (4 heroes).</p>' : `${charGrid(taken)}
-      <div class="joinrow" style="margin-top:12px"><input id="heroname" maxlength="16" placeholder="Name (optional)" value="${esc(ui.name)}" aria-label="Hero name"><button class="primary" data-a="add" ${ui.pick && !taken.includes(ui.pick) ? '' : 'disabled'}>Add hero</button></div>`}
+    <div class="panel"><h2 style="font-size:28px;margin-bottom:10px">Add a character${online ? ' from this device' : ''}</h2>
+      ${P.length >= 4 ? '<p>The party is full (4 characters).</p>' : `${charGrid(taken)}
+      <div class="joinrow" style="margin-top:12px"><input id="heroname" maxlength="16" placeholder="Name (optional)" value="${esc(ui.name)}" aria-label="Character name"><button class="primary" data-a="add" ${ui.pick && !taken.includes(ui.pick) ? '' : 'disabled'}>Add</button></div>`}
     </div>
     <div style="display:grid;gap:16px;align-content:start">${codeBox}${optBox}
       <div class="panel"><h2 style="font-size:28px">The party (${P.length}/4)</h2>
-        <div class="plist">${P.length ? P.map((p, i) => `<div class="prow"><div class="grow"><b>${esc(p.name)}</b> <span class="note">· ${charOf(p.char).name}</span>${online && owns(i) ? ' <span class="badge">this device</span>' : ''}</div>${owns(i) ? `<button data-a="remove" data-s="${i}" aria-label="Remove ${esc(p.name)}">Remove</button>` : ''}</div>`).join('') : '<p class="note">No heroes yet. Pick a character to add one.</p>'}</div>
-        ${isHostish ? `<button class="primary" style="width:100%;min-height:58px;font-size:20px" data-a="start" ${P.length ? '' : 'disabled'}>Begin the escape</button>` : `<p class="note">${net.hostSeen ? 'Waiting for the host to begin the escape.' : 'The host is offline. Waiting for them to come back.'}</p>`}
+        <div class="plist">${P.length ? P.map((p, i) => `<div class="prow"><div class="grow"><b>${esc(p.name)}</b> <span class="note">· ${charOf(p.char).name}</span>${online && owns(i) ? ' <span class="badge">this device</span>' : ''}</div>${owns(i) ? `<button data-a="remove" data-s="${i}" aria-label="Remove ${esc(p.name)}">Remove</button>` : ''}</div>`).join('') : '<p class="note">No characters yet.</p>'}</div>
+        ${isHostish ? `<button class="primary" style="width:100%;min-height:58px;font-size:20px" data-a="start" ${P.length >= 2 ? '' : 'disabled'}>Enter the castle</button>${P.length < 2 ? '<p class="note">At least two characters are needed.</p>' : ''}` : `<p class="note">${net.hostSeen ? 'Waiting for the host to begin.' : 'The host is offline. Waiting for them to come back.'}</p>`}
       </div></div>
   </div>`;
 }
 
+function hands(p, i) {
+  const used = handsUsed(p);
+  return p.items.map((k, j) => `<button class="item ${ITEMS[k].hands === 2 ? 'two' : ''}" data-a="item" data-s="${i}" data-i="${j}" ${owns(i) && p.alive ? '' : 'disabled'} title="${esc(ITEMS[k].desc)}">${icon(k)}${ITEMS[k].name}</button>`).join('') +
+    '<span class="slot" aria-label="Empty hand">✋</span>'.repeat(Math.max(0, 2 - used));
+}
 function heroCard(p, i) {
-  const c = charOf(p.char), mine = owns(i), canUse = mine && p.alive;
-  const lead = S.leader === i && !S.combat && S.enc && !S.enc.done;
-  return `<div class="hero-c ${p.alive ? '' : 'dead'} ${lead ? 'lead' : ''} ${mine && net.mode !== 'local' ? 'mine' : ''}">
-    <div class="top"><span class="nm">${esc(p.name)}</span><span class="cl">${c.name}</span>${lead ? '<span class="badge">Leader</span>' : ''}${p.alive ? '' : '<span class="badge r">Fallen</span>'}${mine && net.mode !== 'local' ? '<span class="tag">you</span>' : ''}</div>
+  const c = charOf(p.char), mine = owns(i);
+  const cb = S.combat, you = S.leader === i && !S.turn;
+  const now = (cb && combatRoller(S) === i) || (!cb && testRoller(S) === i);
+  const resting = cb && cb.rest === i;
+  return `<div class="hero-c ${p.alive ? '' : 'dead'} ${now ? 'now' : ''} ${mine && net.mode !== 'local' ? 'mine' : ''}" data-seat="${i}">
+    <div class="top"><span class="nm">${esc(p.name)}</span><span class="cl">${c.name}</span>${you ? '<span class="badge">YOU</span>' : ''}${resting ? '<span class="badge g">Resting</span>' : ''}${now ? '<span class="badge r">Rolling</span>' : ''}${p.alive ? '' : '<span class="badge r">Killed</span>'}${mine && net.mode !== 'local' ? '<span class="tag">you</span>' : ''}</div>
     <div class="hpline"><div class="hpbar"><i style="width:${100 * p.hp / p.max}%"></i></div><b>${p.hp}/${p.max}</b></div>
-    <div class="dierow" aria-label="Hero die faces">${c.die.map(f => miniDie(f)).join('')}</div>
-    <div class="inv">${p.items.map((k, j) => `<button class="item" data-a="item" data-s="${i}" data-i="${j}" ${canUse ? '' : 'disabled'} title="${esc(ITEMS[k].desc)}">${icon(k)}${ITEMS[k].name}</button>`).join('')}${'<span class="slot" aria-hidden="true"></span>'.repeat(3 - p.items.length)}</div>
+    <div class="dierow" aria-label="Character die">${c.die.map(f => miniDie(f)).join('')}</div>
+    <div class="inv">${hands(p, i)}</div>
   </div>`;
 }
 
-function checkStatus(i, enc, attr, need) {
-  const p = S.players[i], c = charOf(p.char), want = ATTR_SYM[attr];
-  if (!p.alive && !(i in enc.rolls)) return '';
-  const dice = fs => `<span class="dierow">${fs.map(f => miniDie(f, f === want || f === '*' ? 'hit' : '')).join('')}</span>`;
-  if (i in enc.rolls) { const r = enc.rolls[i]; return `<div class="rollline">${esc(p.name)} ${dice(r.faces)} <b>${r.hits}/${r.need} · ${r.ok ? 'success' : 'failure'}</b></div>`; }
-  if (i in enc.wait) {
-    const w = enc.wait[i];
-    if (owns(i)) return `<div class="cact"><div class="who">${esc(p.name)} rolled ${dice(w.faces)} and failed. Flip the Lucky Coin to reroll the misses?</div><div class="btns"><button class="primary" data-a="reroll" data-s="${i}" data-u="1">Flip the coin</button><button data-a="reroll" data-s="${i}" data-u="0">Accept the failure</button></div></div>`;
-    return `<p class="wait">${esc(p.name)} is deciding whether to use their Lucky Coin…</p>`;
-  }
-  if (!enc.need.includes(i)) return '';
-  if (owns(i)) return `<div class="actions"><button class="primary" data-a="roll" data-s="${i}">Roll ${2 + c[attr]} dice for ${esc(p.name)} · need ${need} ${dieFace(want, 'inline')}</button></div>`;
-  return `<p class="wait">Waiting for ${esc(p.name)} to roll on their device…</p>`;
+function lootPanel() {
+  if (!S.loot.length || S.combat) return '';
+  const mine = S.players.map((p, i) => i).filter(i => owns(i) && S.players[i].alive);
+  return `<div class="panel loot"><h3>Items drawn</h3><p class="note">Decide together who carries what. Each character has two hands.</p>
+    ${S.loot.map((k, j) => `<div class="lootrow"><div>${icon(k)} <b>${ITEMS[k].name}</b>${ITEMS[k].hands === 2 ? ' <span class="tag">two-handed</span>' : ''}<div class="note">${ITEMS[k].desc}</div></div>
+    <div class="lootbtns">${mine.map(i => `<button data-a="take" data-i="${j}" data-s="${i}" ${handsUsed(S.players[i]) + ITEMS[k].hands > 2 ? 'disabled' : ''}>${esc(S.players[i].name)} takes it</button>`).join('')}<button data-a="discard" data-i="${j}">Leave it</button></div></div>`).join('')}</div>`;
+}
+
+function pendingBox() {
+  const w = S.pending; if (!w) return '';
+  const p = S.players[w.seat];
+  if (owns(w.seat)) return `<div class="cact"><div class="who">${esc(p.name)} rolled ${miniDie(w.face)} ${symName(w.face)}. Flip the Lucky Coin to roll again?</div><div class="btns"><button class="primary" data-a="reroll" data-s="${w.seat}" data-u="1">Flip the coin</button><button data-a="reroll" data-s="${w.seat}" data-u="0">Keep the roll</button></div></div>`;
+  return `<p class="wait">${esc(p.name)} is deciding whether to flip their Lucky Coin…</p>`;
+}
+
+function initiative(list, current, label) {
+  return `<div class="init" aria-label="${label}">${list.map(i => `<span class="${i === current ? 'cur' : ''}">${esc(S.players[i].name)}</span>`).join('<i>›</i>')}</div>`;
 }
 
 function viewCard() {
   const P = S.players, c = S.combat, enc = S.enc;
+  if (S.turn) {
+    const mine = living(S).filter(i => owns(i));
+    const isBoss = S.step >= chapters(S);
+    return `<article class="card back"><div class="deck" aria-hidden="true"><div class="cardback"></div><div class="cardback"></div><div class="cardback top"><span>${isBoss ? '☠' : S.step + 1}</span></div></div>
+      <h2>${isBoss ? 'Only one card remains…' : `Chapter ${S.step + 1} of ${chapters(S)}`}</h2>
+      <p class="desc">${isBoss ? 'The final chapter waits face down. Something on the other side of it is breathing.' : 'Decide together who turns the next card. Anything on it that says “you” means that character.'}</p>
+      <div class="actions">${mine.map(i => `<button class="primary" data-a="turn" data-s="${i}">${esc(P[i].name)} turns the card</button>`).join('') || '<p class="wait">Waiting for someone to turn the card…</p>'}</div></article>`;
+  }
   if (c) {
     const boss = c.boss ? BOSSES[c.key] : null, d = boss || ENEMIES[c.key];
-    const per = rollsPer(S);
-    const status = [c.smoke ? 'Smoke: next attack prevented' : ''].filter(Boolean).join(' · ');
-    const rows = living(S).map(i => {
-      const p = P[i], ch = charOf(p.char), done = c.rolled[i] || [];
-      const shown = done.length ? `<span class="dierow">${done.map(f => miniDie(f, 'hit')).join('')}</span>` : '';
-      if (i in c.wait) {
-        if (owns(i)) return `<div class="cact"><div class="who">${esc(p.name)} rolled ${miniDie(c.wait[i].face)}: no match. Flip the Lucky Coin to reroll?</div><div class="btns"><button class="primary" data-a="reroll" data-s="${i}" data-u="1">Flip the coin</button><button data-a="reroll" data-s="${i}" data-u="0">Keep the roll</button></div></div>`;
-        return `<p class="wait">${esc(p.name)} is deciding whether to use their Lucky Coin…</p>`;
-      }
-      if (done.length >= per) return `<div class="rollline">✓ ${esc(p.name)} ${shown}${c.block[i] ? ' <b>blocking</b>' : ''}</div>`;
-      if (!owns(i)) return `<p class="wait">Waiting for ${esc(p.name)} to roll on their device… ${shown}</p>`;
-      const usable = p.items.some(k => ITEMS[k].use !== 'passive');
-      return `<div class="cact"><div class="who">${esc(p.name)}${per > 1 ? ` · roll ${done.length + 1} of ${per}` : ''} ${shown}</div><div class="btns">
-        <button class="primary big" data-a="hroll" data-s="${i}">Roll ${esc(p.name)}'s die <span class="dierow">${ch.die.map(f => miniDie(f)).join('')}</span></button>
-        <button data-a="items" data-s="${i}" ${usable ? '' : 'disabled'}>Use an item</button></div></div>`;
-    }).join('');
-    return `<article class="card">${areaSVG(c.boss ? 'throne' : areaOf(enc.id))}
-      <div class="foehead">${monsterSVG(c.key)}<div><div class="cat">${boss ? 'Final boss' : 'Combat'} · Round ${c.round}</div><h2>${esc(c.name)}</h2>
-      <p class="desc">${esc(boss ? boss.text : d.desc)}</p></div></div>
-      <div class="foe"><div class="enemydice" aria-label="Symbols left to break">${c.dice.map(f => dieFace(f, 'edie')).join('')}${Array(Math.max(0, c.max - c.dice.length)).fill('<span class="broken" aria-hidden="true"></span>').join('')}</div>
-      <div>Break every symbol to win. If any remain after everyone rolls, it hits ${boss && boss.rule === 'double' ? 'two random heroes' : 'every hero who did not block'} for <b>${c.dmg}</b>.${boss ? ` <span class="rule">${boss.ruleText}</span>` : ''}</div>${status ? `<div class="rule">${status}</div>` : ''}</div>
+    const cur = combatRoller(S), ord = fromYou(S).filter(i => i !== c.rest);
+    const noneRolled = !Object.keys(c.rolled).length && !S.pending;
+    const myTurn = cur >= 0 && owns(cur);
+    const rolled = ord.filter(i => i in c.rolled).map(i => `<div class="rollline">${esc(P[i].name)} ${miniDie(c.rolled[i], 'hit')} ${symName(c.rolled[i])}${c.block[i] ? ' <b>· shield</b>' : ''}</div>`).join('');
+    const restBtns = noneRolled && c.rest === null && living(S).length > 1 ? living(S).filter(i => owns(i)).map(i => `<button data-a="rest" data-s="${i}">${esc(P[i].name)} rests (+1 HP, no roll)</button>`).join('') : '';
+    const me = cur >= 0 ? P[cur] : null;
+    return `<article class="card">${artImg(`mon:${c.key}:${c.boss ? 'throne' : areaOf(enc.id)}`, 'scene', d.name)}
+      <div class="cat">${boss ? 'Final boss' : 'Combat'} · Round ${c.round} · Attack ${c.dmg + (c.ability === 'enrage' ? c.round - 1 : 0)}</div><h2>${esc(c.name)}</h2>
+      <p class="desc">${esc(boss ? boss.text : d.desc)}</p>
+      <div class="foe"><div class="enemydice" aria-label="Chapter dice left to break">${c.dice.map(f => dieFace(f, 'edie')).join('')}${Array(Math.max(0, c.max - c.dice.length)).fill('<span class="broken" aria-hidden="true"></span>').join('')}</div>
+      <div class="rule">${boss ? boss.ruleText : d.abilityText || ''}${c.smoke ? ' Smoke: no attack this round.' : ''}</div></div>
       ${c.last ? `<p class="last">${esc(c.last)}</p>` : ''}
-      <div>${rows}</div></article>`;
+      ${initiative(ord, cur, 'Roll order')}
+      ${rolled}${pendingBox()}
+      ${cur >= 0 && !S.pending ? (myTurn ? `<div class="cact"><div class="btns">
+        <button class="primary big" data-a="roll" data-s="${cur}">Roll ${esc(me.name)}'s die <span class="dierow">${charOf(me.char).die.map(f => miniDie(f)).join('')}</span></button>
+        <button data-a="items" data-s="${cur}" ${me.items.some(k => ITEMS[k].use !== 'passive') ? '' : 'disabled'}>Use an item</button></div></div>` : `<p class="wait">${esc(me.name)} is about to roll…</p>`) : ''}
+      ${restBtns ? `<div class="restrow">${restBtns}</div>` : ''}</article>`;
   }
-  const leader = P[S.leader], leadMine = owns(S.leader);
+  const leader = P[S.leader], youMine = owns(S.leader);
   if (enc.id === 'boss') {
     const b = BOSSES[S.boss];
-    return `<article class="card">${areaSVG('throne')}<div class="foehead">${monsterSVG(S.boss)}<div><div class="cat">The final chamber</div><h2>${b.name}</h2><p class="desc">${b.text}</p></div></div>
-      <div class="enemydice">${b.dice.map(f => dieFace(f, 'edie')).join('')}</div><p><b>${b.ruleText}</b> ${S.size > 1 ? `Gains ${S.size - 1} more random symbol${S.size > 2 ? 's' : ''} for your party.` : ''} Deals ${b.dmg} damage.</p>
-      <div class="actions"><button class="primary" data-a="choose" data-i="0" ${leadMine ? '' : 'disabled'}>Face ${b.name}</button></div>
-      ${leadMine ? '' : `<p class="wait">${esc(leader.name)} leads the way in.</p>`}</article>`;
+    return `<article class="card">${artImg(`mon:${S.boss}:throne`, 'scene', b.name)}<div class="cat">The final chapter</div><h2>${b.name}</h2><p class="desc">${b.text}</p>
+      <div class="enemydice">${b.dice.map(f => dieFace(f, 'edie')).join('')}${Array(S.size).fill(dieFace(b.per, 'edie per')).join('')}</div><p><b>${b.ruleText}</b> Attack ${b.dmg}.</p>
+      <div class="actions"><button class="primary" data-a="choose" data-i="0" ${youMine ? '' : 'disabled'}>Begin the final combat</button></div></article>`;
   }
   const e = encOf(enc.id), ch = enc.choice !== null ? e.choices[enc.choice] : null;
-  const canPick = leadMine && enc.choice === null;
-  let body = `<div class="choices">${e.choices.map((o, i) => `<button class="choice ${enc.choice === i ? 'picked' : ''}" data-a="choose" data-i="${i}" ${canPick ? '' : 'disabled'}><b>${esc(o.l)}</b><small>${o.c ? dieFace(ATTR_SYM[o.c], 'inline') : ''}${esc(describeChoice(o))}</small></button>`).join('')}</div>`;
-  if (enc.choice === null) body += `<p class="wait">${leadMine ? `Discuss together, then ${net.mode === 'local' ? esc(leader.name) + ' (leader) picks' : 'you pick as leader'}.` : `Discuss together. ${esc(leader.name)} is the leader and makes the final choice.`}</p>`;
+  const canPick = youMine && enc.choice === null;
+  let body = `<div class="choices">${e.choices.map((o, i) => `<button class="choice ${enc.choice === i ? 'picked' : ''}" data-a="choose" data-i="${i}" ${canPick ? '' : 'disabled'}><b>${esc(o.l)}</b><small>${o.c ? dieFace(TRAIT[o.c], 'inline') : ''}${esc(describeChoice(o))}</small></button>`).join('')}</div>`;
+  if (enc.choice === null) body += `<p class="wait">Discuss together. ${youMine && net.mode !== 'local' ? 'You turned the card, so you make the call.' : `${esc(leader.name)} turned the card and makes the call.`}</p>`;
   else {
-    const rolls = ch.c ? S.players.map((p, i) => checkStatus(i, enc, ch.c, ch.n || 1)).join('') : '';
-    body += `<div class="outcome">${enc.out.map(t => `<p>${esc(t)}</p>`).join('')}${rolls}</div>`;
-    if (enc.done) body += `<div class="actions"><button class="primary" data-a="next" ${anyMineAlive() ? '' : 'disabled'}>${S.step === chapters(S) - 1 ? 'Approach the final chamber' : 'Turn the next chapter'}</button></div>`;
+    const cur = testRoller(S);
+    let tests = '';
+    if (ch.c) {
+      tests = initiative(enc.need.filter(i => P[i].alive || enc.rolls[i]), cur, 'Roll order') +
+        enc.need.filter(i => enc.rolls[i]).map(i => `<div class="rollline">${esc(P[i].name)} <span class="dierow">${enc.rolls[i].faces.map(f => miniDie(f, f[0] === TRAIT[ch.c] && (ch.n !== 2 || f.length === 2) ? 'hit' : 'miss')).join('')}</span>${ch.r ? ` ${enc.rolls[i].faces.length}/${ch.r}` : ''}</div>`).join('') +
+        pendingBox() +
+        (cur >= 0 && !S.pending ? (owns(cur) ? `<div class="actions"><button class="primary big" data-a="roll" data-s="${cur}">Roll ${esc(P[cur].name)}'s die${ch.r ? ` (${(enc.rolls[cur] ? enc.rolls[cur].faces.length : 0) + 1} of ${ch.r})` : ''} · need ${ch.n === 2 ? 'a double ' : ''}${dieFace(TRAIT[ch.c], 'inline')}${ATTRS[ch.c]}</button>
+          ${P[cur].items.some(k => ITEMS[k].use === 'brew' && ITEMS[k].sym === TRAIT[ch.c]) && ch.n !== 2 ? `<button data-a="items" data-s="${cur}">Use a brew</button>` : ''}</div>` : `<p class="wait">${esc(P[cur].name)} is about to roll…</p>`) : '');
+    }
+    body += `<div class="outcome">${enc.out.map(t => `<p>${esc(t)}</p>`).join('')}${tests}</div>`;
+    if (enc.done) body += `<div class="actions"><button class="primary" data-a="next" ${anyMineAlive() ? '' : 'disabled'}>${S.step === chapters(S) - 1 ? 'On to the final card' : 'Chapter complete · continue'}</button></div>`;
   }
-  const monsterKeys = e.cat === 'combat' ? [...new Set(e.choices.flatMap(o => [...(o.e || []), ...(o.s || []), ...(o.f || [])]).filter(x => x.startsWith('fight:')).map(x => x.split(':')[1]))] : [];
-  return `<article class="card">${areaSVG(areaOf(enc.id))}<div class="foehead">${monsterKeys.length ? monsterSVG(monsterKeys[0]) : ''}<div><div class="cat">${CATS[e.cat]} · Chapter ${S.step + 1} of ${chapters(S)}</div><h2>${esc(e.title)}</h2>
-    <p class="desc">${esc(e.text)}</p></div></div>${body}</article>`;
+  return `<article class="card">${artImg(`area:${areaOf(enc.id)}`, 'banner', e.title)}<div class="cat">${CATS[e.cat]} · Chapter ${S.step + 1} of ${chapters(S)} · ${esc(leader.name)} turned it</div><h2>${esc(e.title)}</h2>
+    <p class="desc">${esc(e.text)}</p>${body}</article>`;
 }
 
 function viewGame() {
   const n = chapters(S);
-  const pips = Array.from({ length: n + 1 }, (_, i) => `<span class="pip ${i === n ? 'boss' : ''} ${i < S.step ? 'done' : i === S.step ? 'now' : ''}" title="${i === n ? 'Final boss' : 'Chapter ' + (i + 1)}">${i === n ? '☠' : ''}</span>`).join('');
+  const pips = Array.from({ length: n + 1 }, (_, i) => `<span class="pip ${i === n ? 'boss' : ''} ${i < S.step ? 'done' : i === S.step ? 'now' : ''}" title="${i === n ? 'Boss' : 'Chapter ' + (i + 1)}">${i === n ? '☠' : ''}</span>`).join('');
   const logHTML = `<div class="logp">${S.log.map(t => `<p>${esc(t)}</p>`).join('')}</div>`;
-  return `<div class="bar"><h1 class="fell">The Cursed Keep</h1><div class="progress" aria-label="Castle progress: ${Math.min(S.step + 1, n + 1)} of ${n + 1}">${pips}</div>${statusTag()}<button data-a="rules">Rules</button><button data-a="menu">Menu</button></div>
-  <div class="game"><div>${viewCard()}<div class="party">${S.players.map(heroCard).join('')}</div>
+  return `<div class="bar"><h1 class="fell">The Cursed Keep</h1><div class="progress" aria-label="Castle progress: chapter ${Math.min(S.step + 1, n + 1)} of ${n + 1}">${pips}</div>${statusTag()}<button data-a="rules">Rules</button><button data-a="menu">Menu</button></div>
+  <div class="game"><div>${viewCard()}${lootPanel()}<div class="party">${S.players.map(heroCard).join('')}</div>
     <details class="side panel mobonly" style="margin-top:16px"><summary>Adventure log</summary>${logHTML}</details></div>
     <aside class="side panel deskonly"><h3>Adventure log</h3>${logHTML}</aside></div>`;
 }
 
 const RULES_HTML = () => `<h2>How to play</h2><div class="rules">
-    <p>You are prisoners escaping a cursed keep. Turn ${chapters(S || newState())} random chapters, then defeat the <b>final boss</b>. Smaller parties get extra health.</p>
-    <h3>The dice</h3><p>Dice show symbols, not numbers: ${dieFace('M', 'inline')} Might, ${dieFace('A', 'inline')} Agility, ${dieFace('W', 'inline')} Wisdom, ${dieFace('S', 'inline')} Shield. On check dice, ${dieFace('*', 'inline')} counts as any symbol and ${dieFace('X', 'inline')} is a skull.</p>
-    <h3>Chapters</h3><ul><li>Talk it over, then the <b>leader</b> (gold border, rotates each chapter) picks a choice.</li>
-    <li><b>Checks:</b> roll 2 dice, plus 1 die per point in that attribute. Count the matching symbols (stars count too). Reach the number needed to pass.</li>
-    <li>If you fail, each skull you rolled deals 1 extra damage.</li></ul>
-    <h3>Combat</h3><ul><li>The monster's health is its row of symbol dice.</li>
-    <li>Each round every living hero rolls their own <b>hero die</b>. A symbol breaks one matching monster die; a double breaks two. A shield blocks this round's attack.${S && S.size === 1 ? ' A lone prisoner rolls twice each round.' : ''}</li>
-    <li>If any symbols remain once everyone has rolled, the monster hits every hero who did not block.</li>
-    <li>Break every symbol to win, and the party gains an item. Items can be used at any time, even mid-combat.</li></ul>
-    <h3>Items</h3><ul>${Object.values(ITEMS).map(it => `<li><b>${it.name}</b>: ${it.desc}</li>`).join('')}</ul>
-    <p>Each hero carries up to 3 items. Tap an item to use it or hand it to another hero (not during combat).</p>
-    <h3>Playing on several devices</h3><p>One device hosts a room; others open this same page and join with its code. Each device controls the heroes it added.</p></div><button data-a="close">Close</button>`;
-
+    <p>Prisoners escape together through ${chapters(S || newState())} chapters, then defeat the boss. ${S && S.opts && !S.opts.hard ? 'House rule: survivors fight on.' : 'If anyone is killed, everyone loses.'}</p>
+    <h3>Your character die</h3><p>Every character has their own die showing ${dieFace('M', 'inline')} Might, ${dieFace('C', 'inline')} Cunning and ${dieFace('W', 'inline')} Wisdom. Two faces are <b>doubles</b>: they count as two of that trait and carry a ${dieFace('S', 'inline')} shield.</p>
+    <h3>Turning chapters</h3><ul><li>There is no fixed turn order. Decide who turns the next card. Anything on the card that says “you” means that character.</li>
+    <li><b>Tests:</b> roll your die for the trait named. Some cards make you roll several times and lose 1 HP for each roll that misses.</li></ul>
+    <h3>Combat</h3><ul><li>The enemy's health is its row of chapter dice. Some dice are added per character.</li>
+    <li><b>Attack:</b> one at a time, each character rolls. A matching symbol breaks that chapter die; a double breaks two.</li>
+    <li><b>Defend:</b> if any dice remain once everyone has rolled, the enemy attacks every character who did not roll a shield.</li>
+    <li>Break every die during the attack and the enemy is defeated at once. Then draw one item.</li>
+    <li><b>Resting:</b> before anyone rolls, one character may rest: no roll, no damage, no items, +1 HP.</li></ul>
+    <h3>Items</h3><p>Each character has two hands: one item per hand, two-handed items take both. Use items at any time; trade only between chapters or when items are drawn.</p>
+    <ul>${Object.values(ITEMS).map(it => `<li><b>${it.name}</b>${it.hands === 2 ? ' (two-handed)' : ''}: ${it.desc}</li>`).join('')}</ul>
+    <h3>Health</h3><p>18 HP each for 1–2 characters, 14 for 3, 12 for 4. Playing alone? Control two characters.</p>
+    <h3>Several devices</h3><p>One device hosts; others open this page and join with the code. Each device controls the characters it added.</p></div><button data-a="close">Close</button>`;
 
 function viewEnd() {
   const won = S.phase === 'victory';
@@ -1542,15 +1765,18 @@ function viewModal() {
   else if (m.k === 'item') {
     const p = S.players[m.seat], key = p && p.items[m.i], it = key && ITEMS[key];
     if (!it) { ui.modal = null; return ''; }
-    const c = S.combat, acted = false;
+    const c = S.combat;
     let btns = '';
-    if (it.use === 'heal') {
-      if (it.target === 'self') btns += `<button class="primary" data-a="use" data-s="${m.seat}" data-i="${m.i}" data-to="${m.seat}" ${acted || p.hp >= p.max ? 'disabled' : ''}>Drink (${p.hp}/${p.max} HP)</button>`;
-      else btns += living(S).map(j => `<button class="primary" data-a="use" data-s="${m.seat}" data-i="${m.i}" data-to="${j}" ${acted || S.players[j].hp >= S.players[j].max ? 'disabled' : ''}>Bandage ${esc(S.players[j].name)} (${S.players[j].hp}/${S.players[j].max})</button>`).join('');
-    } else if (it.combat) btns += `<button class="primary" data-a="use" data-s="${m.seat}" data-i="${m.i}" ${c && !acted ? '' : 'disabled'}>${c ? 'Use now' : 'Only usable in combat'}</button>`;
-    else btns += '<p class="note">This item works automatically while carried.</p>';
-    if (!c) btns += living(S).filter(j => j !== m.seat).map(j => `<button data-a="give" data-s="${m.seat}" data-i="${m.i}" data-to="${j}" ${S.players[j].items.length >= 3 ? 'disabled' : ''}>Give to ${esc(S.players[j].name)}${S.players[j].items.length >= 3 ? ' (full)' : ''}</button>`).join('');
-    inner = `<h2>${it.name}</h2><p>${it.desc}</p><p class="note">Carried by ${esc(p.name)}</p><div class="btns">${btns}${close}</div>`;
+    if (it.use === 'heal') btns += `<button class="primary" data-a="use" data-s="${m.seat}" data-i="${m.i}" ${p.hp >= p.max ? 'disabled' : ''}>Use it (${p.hp}/${p.max} HP)</button>`;
+    else if (it.use === 'brew') btns += `<button class="primary" data-a="use" data-s="${m.seat}" data-i="${m.i}">Drink it now</button>`;
+    else if (it.combat) btns += `<button class="primary" data-a="use" data-s="${m.seat}" data-i="${m.i}" ${c ? '' : 'disabled'}>${c ? 'Use it now' : 'Only in combat'}</button>`;
+    else btns += '<p class="note">This item works on its own while carried.</p>';
+    const tradeOK = !c && !S.pending && (S.turn || (S.enc && S.enc.done) || S.loot.length > 0);
+    if (tradeOK) {
+      btns += living(S).filter(j => j !== m.seat).map(j => `<button data-a="give" data-s="${m.seat}" data-i="${m.i}" data-to="${j}" ${handsUsed(S.players[j]) + it.hands > 2 ? 'disabled' : ''}>Hand it to ${esc(S.players[j].name)}${handsUsed(S.players[j]) + it.hands > 2 ? ' (hands full)' : ''}</button>`).join('');
+      btns += `<button data-a="drop" data-s="${m.seat}" data-i="${m.i}">Set it down</button>`;
+    } else btns += '<p class="note">Trading is only allowed between chapters or when items are drawn.</p>';
+    inner = `<h2>${it.name}</h2><p>${it.desc}</p><p class="note">Carried by ${esc(p.name)}${it.hands === 2 ? ' in both hands' : ''}</p><div class="btns">${btns}${close}</div>`;
   } else if (m.k === 'items') {
     const p = S.players[m.seat];
     inner = `<h2>${esc(p.name)}'s items</h2><div class="btns">${p.items.map((k, j) => `<button data-a="item" data-s="${m.seat}" data-i="${j}" ${ITEMS[k].use === 'passive' ? 'disabled' : ''}>${ITEMS[k].name}${ITEMS[k].use === 'passive' ? ' (works on its own)' : ''}</button>`).join('')}${close}</div>`;
@@ -1586,7 +1812,7 @@ document.addEventListener('click', e => {
     case 'join': startGuest(ui.joinCode || ($('joincode') || {}).value); return;
     case 'resume': {
       const sv = LS.get(SAVE); if (!sv) break;
-      if (sv.S && sv.S.v !== 2) { LS.del(SAVE); toast('That save is from an older version of the game.'); break; }
+      if (sv.S && sv.S.v !== 3) { LS.del(SAVE); toast('That save is from an older version of the game.'); break; }
       if (sv.mode === 'local') { net.mode = 'local'; S = sv.S; ui.shownRoll = S.roll ? S.roll.n : 0; break; }
       if (sv.mode === 'host') { net.code = sv.code; S = sv.S; net.lastSeen = sv.lastSeen || {}; net.errs = {}; ui.shownRoll = S.roll ? S.roll.n : 0; startHost(true); return; }
       startGuest(sv.code); return;
@@ -1598,11 +1824,15 @@ document.addEventListener('click', e => {
     case 'choose': act({ t: 'choose', i }); return;
     case 'roll': act({ t: 'roll', seat: s }); return;
     case 'reroll': act({ t: 'reroll', seat: s, use: b.dataset.u === '1' }); return;
-    case 'hroll': act({ t: 'hroll', seat: s }); return;
+    case 'turn': act({ t: 'turn', seat: s }); return;
+    case 'rest': act({ t: 'rest', seat: s }); return;
+    case 'take': act({ t: 'take', seat: s, i }); return;
+    case 'discard': act({ t: 'discard', i }); return;
+    case 'drop': ui.modal = null; act({ t: 'drop', seat: s, i }); return;
     case 'opt': act({ t: 'opts', len: +b.dataset.len, hard: b.dataset.hard === '1' }); return;
     case 'items': ui.modal = { k: 'items', seat: s }; break;
     case 'item': ui.modal = { k: 'item', seat: s, i }; break;
-    case 'use': ui.modal = null; act({ t: 'item', seat: s, i, to: b.dataset.to !== undefined ? +b.dataset.to : s }); return;
+    case 'use': ui.modal = null; act({ t: 'item', seat: s, i }); return;
     case 'give': ui.modal = null; act({ t: 'give', seat: s, i, to: +b.dataset.to }); return;
     case 'next': act({ t: 'next' }); return;
     case 'again': ui.modal = { k: 'confirm', title: 'Restart the run?', text: 'The current run ends and everyone returns to party selection with fresh heroes.', yes: 'againYes', label: 'Restart' }; break;
